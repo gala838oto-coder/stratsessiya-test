@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050810">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Стратсессия · тестовый сбор</title>
+<style>
+:root{
+  --bg:#050810; --panel:#0c1220; --panel2:#111a2b; --line:#1a2540; --line-soft:#141d33;
+  --ink:#dbe4f3; --dim:#8b98b2; --faint:#56617c;
+  --cyan:#22d3ee; --mint:#34d399; --amber:#fbbf24; --red:#f87171;
+}
+*{box-sizing:border-box; border-color:var(--line);}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:'Inter',-apple-system,'Segoe UI','Noto Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:'JetBrains Mono','PT Mono',ui-monospace,monospace;}
+header{position:sticky;top:0;z-index:40;background:#050810f2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.hwrap{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{font-family:'JetBrains Mono',monospace;font-weight:800;letter-spacing:.16em;font-size:12px;}
+.brand small{display:block;letter-spacing:0;font-weight:400;font-size:10px;color:var(--faint);font-family:'Inter',sans-serif;margin-top:2px;}
+.nav{display:flex;gap:6px;}
+.nav a{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;
+  padding:7px 12px;border-radius:4px;text-decoration:none;border:1px solid var(--line);color:var(--dim);}
+.nav a.on{border-color:var(--cyan);color:var(--cyan);background:#22d3ee10;}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px;}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px;}
+h1{font-size:18px;margin:0 0 6px;line-height:1.25;}
+.lead{font-size:12px;line-height:1.55;color:var(--dim);margin:0;}
+.secnum{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;color:var(--cyan);margin-right:6px;}
+h2{font-size:15px;margin:0 0 4px;line-height:1.3;}
+h3.sub{font-size:12px;margin:14px 0 6px;color:var(--ink);}
+.note{font-size:11px;line-height:1.5;color:var(--dim);margin:0 0 12px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:4px;
+  padding:8px 13px;font-size:12px;cursor:pointer;font-family:inherit;}
+.chip.on{border-color:var(--cyan);color:var(--cyan);background:#22d3ee1a;}
+textarea,select,input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+  color:var(--ink);padding:9px 11px;font-size:13px;font-family:inherit;line-height:1.45;resize:vertical;}
+textarea:focus,select:focus,input[type=number]:focus{outline:none;border-color:var(--cyan);}
+::placeholder{color:var(--faint);}
+.qrow{margin-bottom:12px;}
+.qlabel{font-size:11px;line-height:1.35;color:var(--dim);margin-bottom:5px;}
+.scale{display:flex;gap:4px;}
+.scale button{flex:1;height:34px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;}
+.scale button.on{background:var(--cyan);border-color:var(--cyan);color:#04121a;}
+.scale.off{opacity:.3;pointer-events:none;}
+.scale-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:3px;}
+.linkcard{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px;}
+.linkhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+.linkname{font-size:13px;font-weight:600;}
+.skip{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--dim);cursor:pointer;white-space:nowrap;}
+.skip input{accent-color:var(--cyan);}
+.grat{background:#34d3990a;border:1px solid #34d39933;border-radius:6px;padding:12px;margin-top:14px;}
+.grat h3{margin:0 0 4px;font-size:13px;color:var(--mint);}
+.btn{font-family:'JetBrains Mono',monospace;font-weight:800;letter-spacing:.12em;font-size:11px;
+  border-radius:4px;padding:12px 20px;cursor:pointer;border:1px solid transparent;}
+.btn-p{background:var(--cyan);color:#04121a;width:100%;}
+.btn-p:disabled{opacity:.3;cursor:not-allowed;}
+.btn-o{background:transparent;border-color:var(--line);color:var(--dim);}
+.btn-mint{background:transparent;border-color:#34d39955;color:var(--mint);}
+.center{text-align:center;}
+.faint{font-size:10px;color:var(--faint);}
+.mt8{margin-top:8px;} .mt16{margin-top:16px;}
+.bar{height:6px;border-radius:3px;background:var(--line-soft);overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:3px;}
+.big{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:24px;line-height:1;}
+.dcard{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--line);
+  border-radius:6px;padding:12px;margin-bottom:10px;}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.dname{font-size:13px;font-weight:600;}
+.dmeta{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;letter-spacing:.1em;
+  padding:2px 7px;border-radius:3px;border:1px solid;}
+.t-crit{color:var(--red);border-color:#f8717155;background:#f8717114;}
+.t-watch{color:var(--amber);border-color:#fbbf2455;background:#fbbf2412;}
+.t-ok{color:var(--mint);border-color:#34d39955;background:#34d39912;}
+.textitem{background:var(--panel2);border:1px solid var(--line-soft);border-left:2px solid var(--cyan);
+  border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--dim);margin-bottom:6px;}
+.textitem b{color:var(--cyan);font-weight:600;}
+.textitem i{color:var(--mint);font-style:normal;}
+.textitem.warn{border-left-color:var(--mint);}
+.textitem.warn b{color:var(--mint);}
+.textitem.fear{border-left-color:var(--amber);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr;}}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;}
+.stat .v{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:20px;}
+.stat .l{font-size:10px;color:var(--faint);margin-top:2px;}
+.actions{display:flex;flex-wrap:wrap;gap:8px;}
+.success{text-align:center;padding:30px 16px;}
+.okcircle{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:var(--mint);background:#34d3991a;border:1px solid #34d39955;}
+/* мастер шагов */
+.step{display:none;}
+.step.on{display:block;}
+.prog{height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;}
+.prog i{display:block;height:100%;background:var(--cyan);transition:width .25s;}
+.pnav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;}
+.pnav .btn-p{flex:1;}
+.rowitem{background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;padding:10px;margin-bottom:8px;position:relative;}
+.rowitem textarea+textarea,.rowitem select+textarea{margin-top:6px;}
+.rm{position:absolute;top:4px;right:8px;background:none;border:none;color:var(--faint);cursor:pointer;font-size:13px;padding:4px;}
+.rm:hover{color:var(--red);}
+/* кураторская форма «Состояние отдела» */
+.mrow{background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;padding:10px;margin-bottom:8px;position:relative;}
+.mrow .rm{top:2px;}
+input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+  color:var(--ink);padding:9px 11px;font-size:13px;font-family:inherit;}
+input[type=text]:focus{outline:none;border-color:var(--cyan);}
+.mgap>*,.mrow>*{margin-bottom:6px;}
+.mrow>*:last-child{margin-bottom:0;}
+.gapcalc{display:flex;gap:10px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--dim);background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:6px 10px;margin:2px 0 6px;}
+.gapcalc b{font-weight:800;}
+.fixedq{font-size:12px;font-weight:600;line-height:1.4;margin-bottom:6px;color:var(--ink);}
+.formcard{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;padding:10px 12px;margin-bottom:8px;}
+.formcard .dname{font-size:13px;font-weight:600;}
+.formcard .acts{display:flex;gap:6px;flex-shrink:0;}
+.formcard .acts .btn{padding:6px 10px;font-size:9px;}
+/* ── панель 5 шагов ТОС ── */
+.tocsteps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+@media(max-width:700px){.tocsteps{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:480px){.tocsteps{grid-template-columns:1fr 1fr;}}
+.tstep{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;}
+.tstep .tn{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;color:var(--faint);letter-spacing:.1em;}
+.tstep .tt{font-size:11px;font-weight:700;margin-top:3px;line-height:1.3;}
+.tstep .ts{font-size:9px;color:var(--faint);margin-top:2px;}
+.tstep.done{border-color:#34d39955;}
+.tstep.done .tn{color:var(--mint);}
+.tstep.now{border-color:var(--cyan);background:#22d3ee10;}
+.tstep.now .tn,.tstep.now .tt{color:var(--cyan);}
+/* ── табло звеньев ── */
+.linkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+@media(max-width:700px){.linkgrid{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.linkgrid{grid-template-columns:1fr;}}
+.lcard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;position:relative;}
+.lcard:hover{border-color:var(--dim);}
+.lcard.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
+.lcard.crit{border-left:3px solid var(--red);}
+.lcard.watch{border-left:3px solid var(--amber);}
+.lcard.ok{border-left:3px solid var(--mint);}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+.lc-id{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);}
+.lc-name{font-size:14px;font-weight:700;margin-top:2px;}
+.lc-cur{font-size:10px;color:var(--faint);margin-top:2px;}
+.lc-body{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.lc-score{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:26px;line-height:1;flex-shrink:0;}
+.lc-spark{flex:1;min-width:0;}
+.lc-spark svg{display:block;width:100%;height:30px;}
+.lc-kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);}
+.lc-kv b{color:var(--dim);font-weight:700;}
+.lc-flag{margin-top:8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;
+  letter-spacing:.12em;color:var(--red);border:1px solid #f8717155;background:#f8717114;border-radius:4px;padding:4px;}
+/* ── детализация звена ── */
+.detsec{border-top:1px dashed var(--line);padding-top:10px;margin-top:12px;}
+.detsec:first-child{border-top:none;padding-top:0;margin-top:0;}
+.gapline{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;line-height:1.5;color:var(--dim);
+  background:var(--panel2);border:1px solid var(--line-soft);border-radius:4px;padding:8px 10px;margin-bottom:6px;}
+.gapline b{font-family:'JetBrains Mono',monospace;}
+.minihead{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--faint);margin:0 0 6px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+/* ── согласие на обработку ПДн ── */
+.consent{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:12px 14px;}
+.consent.warn{border-color:#f87171aa;box-shadow:0 0 0 1px #f8717155;}
+.consent label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:12px;line-height:1.55;color:var(--dim);}
+.consent input[type=checkbox]{margin-top:2px;width:16px;height:16px;flex-shrink:0;accent-color:var(--cyan);cursor:pointer;}
+.consent a{color:var(--cyan);}
+.priv-doc h3{margin:16px 0 6px;font-size:13px;}
+.priv-doc p,.priv-doc li{font-size:12.5px;line-height:1.6;color:var(--dim);}
+.priv-doc ul{padding-left:18px;margin:4px 0;}
+.priv-doc .plh{color:var(--amber);font-weight:700;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6</small></div>
+    <nav class="nav">
+      <a href="#/" id="nav-form">АНКЕТА</a>
+      <a href="#/curator" id="nav-cur">ОТДЕЛ</a>
+      <a href="#/svodka" id="nav-dash">ДАШБОРД</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════ АНКЕТА (мастер из 7 шагов) ══════════ -->
+<main id="view-form">
+  <div class="panel" style="padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="mono" id="step-name" style="font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.08em">УЗКОЕ МЕСТО</span>
+      <span class="faint mono" id="step-num">ШАГ 1 ИЗ 7</span>
+    </div>
+    <div class="prog" style="margin-top:8px"><i id="prog-i" style="width:14.3%"></i></div>
+  </div>
+
+  <!-- Шаг 1: гипотеза об узком месте -->
+  <section class="step on" data-step="0">
+    <div class="panel">
+      <h1>Подготовка к стратегической сессии</h1>
+      <p class="lead">Заполнение займёт 15–20 минут. Вопросы можно пропускать — кроме первого блока.
+        <b style="color:var(--mint)">Все оценки попадают только в анонимную сводку</b> — кроме благодарностей:
+        они поимённые, и их видит один модератор. Хотите сначала увидеть, во что превращаются ответы?
+        Откройте <a href="#/svodka" style="color:var(--cyan)">демо-дашборд</a> — и возвращайтесь заполнять.</p>
+    </div>
+    <div class="panel">
+      <h2><span class="secnum">01</span>Где, по-вашему, сейчас узкое место компании?</h2>
+      <p class="note">Узкое место — звено, которое ограничивает результат всей цепочки: из-за него копятся очереди
+        и срываются сроки, а остальные вынуждены ждать или подстраиваться. Спрашиваем первым делом, на свежую голову —
+        до того, как вы увидите чужие оценки.</p>
+      <div class="qlabel">Какое звено?</div>
+      <div class="chips" id="hyp-chips"></div>
+      <div class="qlabel">Тип ограничения (если понятно):</div>
+      <div class="chips" id="hyp-type"></div>
+      <div class="qlabel">К какому направлению относится?</div>
+      <div class="chips" id="hyp-dir"></div>
+      <textarea id="hyp-text" rows="3" placeholder="Почему вы так считаете? Что там происходит на практике?"></textarea>
+      <div class="faint" style="margin-top:5px">Блок обязательный: без выбора звена и обоснования анкета не отправится.</div>
+    </div>
+  </section>
+
+  <!-- Шаг 2: оценка звеньев -->
+  <section class="step" data-step="1">
+    <div class="panel">
+      <h2><span class="secnum">02</span>Оцените звенья цепочки создания ценности</h2>
+      <p class="note">Шкала 1–10. Если не хватает информации по звену — отметьте «не могу оценить».
+        * — обратные вопросы: высокая оценка по ним снижает общий балл звена.</p>
+      <div id="link-blocks"></div>
+    </div>
+  </section>
+
+  <!-- Шаг 3: ретроспектива -->
+  <section class="step" data-step="2">
+    <div class="panel">
+      <h2><span class="secnum">03</span>Ретроспектива периода</h2>
+      <p class="note">3–5 пунктов на блок, коротко и по делу. Сводка обезличена.</p>
+
+      <h3 class="sub">Главные достижения и прорывы</h3>
+      <p class="note">Что конкретно сделали — и какой измеримый результат получили (в цифрах/фактах)?</p>
+      <div id="ach-list"></div>
+      <button class="btn btn-o" id="ach-add" type="button">+ ДОБАВИТЬ ДОСТИЖЕНИЕ</button>
+
+      <h3 class="sub">Главные ошибки и уроки</h3>
+      <p class="note">В чём ошиблись / что не сработало — и какой управленческий вывод сделали?</p>
+      <div id="mis-list"></div>
+      <button class="btn btn-o" id="mis-add" type="button">+ ДОБАВИТЬ ОШИБКУ</button>
+
+      <h3 class="sub">Что беспокоит сейчас?</h3>
+      <textarea id="r-worry" rows="2" placeholder="Свободная форма"></textarea>
+    </div>
+  </section>
+
+  <!-- Шаг 4: благодарности -->
+  <section class="step" data-step="3">
+    <div class="panel">
+      <h2><span class="secnum">04</span>Благодарности</h2>
+      <div class="grat" style="margin-top:0">
+        <h3>Кому из коллег вы благодарны за этот период?</h3>
+        <p class="note">Поимённые благодарности видит только модератор — в общую сводку они не попадают.
+          Третий вопрос важен: он превращает благодарность в условие успеха, которое стоит повторить.</p>
+        <div id="grat-list"></div>
+        <button class="btn btn-mint" id="grat-add" type="button">+ ЕЩЁ БЛАГОДАРНОСТЬ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Шаг 5: оценка периода -->
+  <section class="step" data-step="4">
+    <div class="panel">
+      <h2><span class="secnum">05</span>Оценка периода</h2>
+      <p class="note">Поставьте периоду общий балл — и назовите три главные причины, чего не хватило до 10 из 10.</p>
+      <div class="qlabel">Ваша оценка периода</div>
+      <div class="scale" id="period-scale"></div>
+      <div id="period-labels"></div>
+      <h3 class="sub">Три главные причины, почему не 10</h3>
+      <div class="qrow"><textarea id="pr-1" rows="1" placeholder="Причина 1"></textarea></div>
+      <div class="qrow"><textarea id="pr-2" rows="1" placeholder="Причина 2"></textarea></div>
+      <div class="qrow"><textarea id="pr-3" rows="1" placeholder="Причина 3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- Шаг 6: настрой -->
+  <section class="step" data-step="5">
+    <div class="panel">
+      <h2><span class="secnum">06</span>Ваш настрой перед сессией</h2>
+      <p class="note">Честная оценка 1–10. Сводка анонимна — она нужна модератору, чтобы понять, с чем входит команда.</p>
+      <div id="resource-rows"></div>
+      <h3 class="sub">И пара цифр за последние 3 месяца (в процентах)</h3>
+      <div class="grid3">
+        <div><div class="qlabel">% задач, которые приносили удовольствие</div><input type="number" id="pct-fun" min="0" max="100" placeholder="0–100"></div>
+        <div><div class="qlabel">% времени на стратегию — факт</div><input type="number" id="pct-capf" min="0" max="100" placeholder="0–100"></div>
+        <div><div class="qlabel">% времени на стратегию — готов(а) в новом периоде</div><input type="number" id="pct-capp" min="0" max="100" placeholder="0–100"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Шаг 7: ожидания и страх -->
+  <section class="step" data-step="6">
+    <div class="panel">
+      <h2><span class="secnum">07</span>Ожидания от сессии</h2>
+      <div class="qrow">
+        <div class="qlabel">Что для вас будет лучшим результатом сессии? Без чего уходить нельзя?</div>
+        <textarea id="expect-best" rows="2"></textarea>
+      </div>
+      <div class="qrow">
+        <div class="qlabel">Ваш главный страх: что может пойти не так на сессии или после неё?</div>
+        <textarea id="expect-fear" rows="2"></textarea>
+      </div>
+      <div class="consent" id="consent-box">
+        <label>
+          <input type="checkbox" id="consent-check">
+          <span>Я даю согласие модератору сессии (оператору персональных данных) на обработку указанных мною
+            в анкете персональных данных — имени, оценок и свободных текстовых ответов — в целях подготовки
+            и проведения стратегической сессии. Передача третьим лицам не осуществляется. Подтверждаю, что лица,
+            которых я упоминаю в ответах (в том числе в благодарностях), мной проинформированы об этом.
+            <a href="#/privacy">Политика обработки персональных данных →</a></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Навигация мастера -->
+  <div class="pnav">
+    <button class="btn btn-o" id="btn-back" type="button" style="visibility:hidden">← НАЗАД</button>
+    <button class="btn btn-p" id="btn-next" type="button" disabled>ДАЛЕЕ →</button>
+  </div>
+  <div class="faint mt8 center" id="nav-hint">Чтобы идти дальше, ответьте на блок 01 — про узкое место</div>
+  <div class="center mt16"><a class="btn btn-o" href="#/svodka" style="display:inline-block;text-decoration:none">СНАЧАЛА ПОСМОТРЕТЬ ДЕМО-ДАШБОРД →</a></div>
+  <div class="faint mt16 center">Тестовая версия: ответы сохраняются только на этом устройстве</div>
+</main>
+
+<!-- ══════════ КУРАТОРСКАЯ ФОРМА «СОСТОЯНИЕ ОТДЕЛА» (лист 4 Excel 4.0) ══════════ -->
+<main id="view-curator" hidden>
+  <div class="panel">
+    <h1>Состояние отдела</h1>
+    <p class="lead">Заполняется куратором и командой отдела <b style="color:var(--mint)">до стратсессии</b>.
+      На самой сессии время не тратим на сбор фактов — сразу сверяем разрывы «план–факт», обсуждаем версии причин
+      и выбираем решение. Чем конкретнее цифры, тем меньше субъективности в зале.</p>
+  </div>
+
+  <div class="panel">
+    <h2><span class="secnum">00</span>Кто заполняет</h2>
+    <div class="grid2">
+      <div><div class="qlabel">Отдел *</div><input type="text" id="cur-dept" list="dept-list" placeholder="Название отдела">
+        <datalist id="dept-list"></datalist></div>
+      <div><div class="qlabel">Куратор (ФИО) *</div><input type="text" id="cur-person" placeholder="ФИО куратора отдела"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="secnum">01</span>Внешний контур: рынок, клиенты и продукт</h2>
+    <p class="note">Три вопроса для анализа. Факты — что реально наблюдаете; второе поле — что из этого вынести на обсуждение сессии.</p>
+    <div id="ext-list"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="secnum">02</span>План–факт по ключевым метрикам отдела</h2>
+    <p class="note">Только числа в полях «План» и «Факт». Разрыв и % выполнения считаются автоматически.
+      Учтите: для метрик «меньше = лучше» (затраты, брак, сроки) положительный разрыв — это плохо, интерпретируйте наоборот.</p>
+    <div id="met-list"></div>
+    <button class="btn btn-o" id="met-add" type="button">+ ДОБАВИТЬ МЕТРИКУ</button>
+  </div>
+
+  <div class="panel">
+    <h2><span class="secnum">03</span>Проблемы до сессии: причины и варианты решений</h2>
+    <p class="note">Стандарт формулировки проблемы (обязателен): наблюдаемый <b>факт + измерение + период</b>.
+      Эталон: «Брак 15% на входе при обещанном сроке 3 дня, второй квартал подряд». Два варианта решения —
