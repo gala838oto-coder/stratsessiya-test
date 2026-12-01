@@ -155,6 +155,8 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
 .lc-spark svg{display:block;width:100%;height:30px;}
 .lc-kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);}
 .lc-kv b{color:var(--dim);font-weight:700;}
+.lc-kv .lc-prob{cursor:pointer;border-bottom:1px dotted var(--faint);color:var(--cyan);}
+.lc-kv .lc-prob:hover{color:var(--mint);border-bottom-color:var(--mint);}
 .lc-flag{margin-top:8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;
   letter-spacing:.12em;color:var(--red);border:1px solid #f8717155;background:#f8717114;border-radius:4px;padding:4px;}
 /* ── детализация звена ── */
@@ -179,7 +181,7 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6.1</small></div>
+    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6.2</small></div>
     <nav class="nav">
       <a href="#/" id="nav-form">АНКЕТА</a>
       <a href="#/curator" id="nav-cur">ОТДЕЛ</a>
@@ -1262,7 +1264,7 @@ function renderLinkDetail(a,formsCur){
   }else h+='<p class="note">Форма отдела не заполнена — попросите куратора заполнить страницу «ОТДЕЛ»: разрывы и версии причин появятся здесь автоматически.</p>';
   h+='</div>';
 
-  h+='<div class="detsec"><p class="minihead">Проблемы отдела и варианты решений</p>';
+  h+='<div class="detsec" id="det-problems"><p class="minihead">Проблемы отдела и варианты решений</p>';
   if(f&&f.problems&&f.problems.length){
     f.problems.forEach(p=>{
       h+='<div class="textitem '+(p.level==='На всю систему'?'fear':'')+'"><b>'+esc(p.desc)+'</b>'+
@@ -1328,12 +1330,14 @@ function renderDash(){
       '<div class="lc-spark">'+spark(l.vals,colorOf(l.mean))+'</div></div>'+
       '<div class="lc-kv"><span>σ <b>'+l.sigma.toFixed(1)+'</b></span>'+
       (pf!=null?'<span>П/Ф <b>'+pf+'%</b></span>':'')+
-      (f&&f.problems?'<span>проблем <b>'+f.problems.length+'</b></span>':'')+'</div>'+
+      (f&&f.problems&&f.problems.length?'<span class="lc-prob" data-link="'+l.id+'" title="показать проблемы и варианты решений">проблем <b>'+f.problems.length+'</b> ↓</span>':'')+'</div>'+
       (a.weak&&a.weak.id===l.id?'<div class="lc-flag">ОГРАНИЧЕНИЕ СИСТЕМЫ</div>':'')+
       '</div>';
   });
   h+='</div><p class="note" style="margin:10px 0 0">Балл — средняя оценка звена по анкете (0–100), график — её профиль по вопросам. '+
-    'П/Ф — средний процент выполнения плана по форме отдела. ⚠ σ≥0,25 — команда спорит: покажите разброс на сессии, спор оценок — сам по себе данные. '+
+    'σ — разброс оценок участников этого звена (σ≥0,25 — команда спорит: покажите разброс на сессии, спор оценок — сам по себе данные). '+
+    'П/Ф — средний процент выполнения плана по форме отдела; выше 100% — план перевыполнен в среднем. '+
+    '«проблем N» — проблемы из кураторской формы «Состояние отдела», по клику открывается их описание и варианты решений. '+
     'По ТОС фокус — одно звено, а не «всё сразу».</p></div>';
 
   /* Гипотезы */
@@ -1405,12 +1409,20 @@ function renderDash(){
       host.querySelectorAll('.lcard').forEach(x=>x.classList.toggle('sel',x.dataset.link===selLinkId));
       renderLinkDetail(a,formsCur);};
   });
+  /* клик по «проблем N» → выбор звена + скролл к разделу проблем */
+  host.querySelectorAll('.lc-prob').forEach(sp=>{
+    sp.onclick=(e)=>{e.stopPropagation();selLinkId=sp.dataset.link;
+      host.querySelectorAll('.lcard').forEach(x=>x.classList.toggle('sel',x.dataset.link===selLinkId));
+      renderLinkDetail(a,formsCur);
+      const det=document.getElementById('det-problems');
+      if(det)det.scrollIntoView({behavior:'smooth',block:'start'});};
+  });
   renderLinkDetail(a,formsCur);
 }
 
 /* ── Экспорт / импорт / очистка ── */
 document.getElementById('exp-json').onclick=()=>{
-  const payload={meta:{app:'stratsessiya-test',version:'1.5',exportedAt:new Date().toISOString(),
+  const payload={meta:{app:'stratsessiya-test',version:'1.6.2',exportedAt:new Date().toISOString(),
     links:LINKS,questions:Q,scale:'1..10',reverseIndices:REV,
     normalization:'mean(effective scores)*10',thresholds:{constraint:45,watch:65},sigmaFlag:0.25,
     types:TYPES,directions:DIRS,resource:RESOURCE},
