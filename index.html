@@ -1,697 +1,1461 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Стратсессия · тест</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050810">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Стратсессия · тестовый сбор</title>
 <style>
-:root{--bg:#f4f1ec;--card:#ffffff;--ink:#1c232b;--mut:#5b6672;--acc:#c05a2e;--acc2:#2e7d6b;--line:#e4ded4;--amber:#b45309;--shadow:0 1px 2px rgba(28,35,43,.06),0 8px 24px rgba(28,35,43,.07);}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
-.wrap{max-width:1020px;margin:0 auto;padding:24px 16px 80px;}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 22px;}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.2px}
-.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#d97b4a,#b4451f);display:grid;place-items:center;color:#fff;font-size:17px}
-nav.seg{display:flex;gap:6px;background:#eae5dc;padding:5px;border-radius:12px}
-nav.seg button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font:600 13.5px/1 inherit;cursor:pointer;color:#5b6672}
-nav.seg button.on{background:#fff;color:#1c232b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 22px;margin:14px 0}
-h1{font-size:26px;margin:4px 0 6px;letter-spacing:-.2px}
-h2{font-size:20px;margin:0 0 4px}
-h3{font-size:15.5px;margin:20px 0 8px}
-p.sub{color:var(--mut);margin:0 0 6px}
-.tag{display:inline-block;font:600 12px/1.6 inherit;color:#fff;background:#8b5cf6;border-radius:20px;padding:2px 10px;vertical-align:3px;margin-left:8px}
-fieldset{border:0;margin:14px 0;padding:0}
-legend{font:600 13px/1.3 inherit;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
-textarea,input[type=text],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:15px/1.5 inherit;background:#fff}
-textarea{min-height:96px;resize:vertical}
-textarea:focus,input:focus,select:focus{outline:2px solid rgba(192,90,46,.35);outline-offset:1px;border-color:var(--acc)}
-textarea.sm{min-height:64px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.row{display:flex;gap:14px;flex-wrap:wrap}
-.row>*{flex:1 1 220px}
-.ritem{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:#fbfaf7}
-.ritem .rt{font-weight:600;margin-bottom:6px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
-.opts label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff;font-size:14px}
-.opts input{accent-color:var(--acc)}
-.check label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:8px 0;font-size:14.5px}
-.check input{margin-top:3px;accent-color:var(--acc2)}
-.btn{border:0;border-radius:11px;padding:11px 18px;font:600 14.5px/1 inherit;cursor:pointer}
-.btn.pri{background:var(--acc);color:#fff}
-.btn.ghost{background:#efeae2;color:#3a4450}
-.btn.sm{padding:7px 12px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btnrow{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
-.hint{color:var(--mut);font-size:13px;margin-top:10px}
-.warn{color:var(--amber);font-size:13px;margin-top:8px;display:none}
-.warn.on{display:block}
-.msg{padding:14px 16px;border-radius:12px;font-size:15px}
-.msg.ok{background:#e9f6ef;border:1px solid #bfe3d0;color:#1e6b43}
-.msg.err{background:#fdeaea;border:1px solid #f3c2c2;color:#8c2f2f}
-.klist{display:grid;gap:8px;margin:10px 0}
-.kcard{background:#f7f5f0;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
-.dim{color:var(--mut);font-size:13px}
-.badge{display:inline-block;font:600 11px/1.7 inherit;color:#1e6b43;background:#dcefe4;border-radius:20px;padding:1px 9px;margin-left:6px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
-tr.hl td{background:#fdf3ec}
-.chip{display:inline-block;padding:2px 9px;border-radius:20px;font:600 12px/1.7 inherit;background:#e7e5df;color:#444}
-.chip.hot{background:#f6ddd0;color:#8a3a15}
-.chip.mid{background:#f3e9c9;color:#7a5b12}
-.chip.ok{background:#dcefe4;color:#1e6b43}
-.bar{height:8px;border-radius:6px;background:#eee7db;overflow:hidden;min-width:80px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#d97b4a,#b4451f)}
-.bar.bl i{background:linear-gradient(90deg,#4d9e8f,#2e7d6b)}
-.bar.gr i{background:linear-gradient(90deg,#9aa87a,#6b7a4a)}
-.pcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fbfaf7}
-.pcard h4{margin:0 0 6px;font-size:14.5px}
-.plh{background:#fbf0dd;border-bottom:1px dashed var(--amber);padding:0 3px;border-radius:3px}
-.mono{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#f2efe9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
-.dz{border:1.5px dashed #c9c2b6;border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:13.5px;background:#faf8f4}
-.dz.over{border-color:var(--acc);background:#fdf3ec;color:#8a3a15}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 0;flex-wrap:wrap}
-.tabs button{border:0;background:none;font:600 13px/1 inherit;color:#5b6672;padding:9px 12px;cursor:pointer;border-bottom:2px solid transparent}
-.tabs button.on{color:#1c232b;border-bottom-color:var(--acc)}
-.snote{background:#f6f0e4;border:1px solid #e6d9bd;color:#6b5312;border-radius:12px;padding:10px 14px;font-size:13.5px;margin:10px 0}
-.snote.warnnote{background:#fdf3ec;border-color:#efc9b4;color:#8a3a15}
-footer.foot{margin-top:26px;color:#98a0aa;font-size:12.5px;text-align:center}
-.overlay{position:fixed;inset:0;background:rgba(20,24,30,.55);display:grid;place-items:center;z-index:50}
-.overlay[hidden]{display:none}
-.ovcard{background:#fff;border-radius:16px;max-width:560px;width:92%;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.ovcard h3{margin:0 0 10px}
-.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-@media(max-width:700px){.stat3{grid-template-columns:1fr 1fr}}
-.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfaf7}
-.stat b{font-size:24px;display:block}
-.stat span{font-size:12.5px;color:var(--mut)}
-.stat small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
-.stars{font-size:22px;letter-spacing:3px;color:#d9a441}
-.stars .off{color:#ddd3c2}
-.prose{font-size:14px;color:#3a4450;line-height:1.7}
-.prose h3{margin:22px 0 8px}
-.prose ul{margin:6px 0;padding-left:20px}
-.prose li{margin:4px 0}
-.prose p{margin:8px 0}
+:root{
+  --bg:#050810; --panel:#0c1220; --panel2:#111a2b; --line:#1a2540; --line-soft:#141d33;
+  --ink:#dbe4f3; --dim:#8b98b2; --faint:#56617c;
+  --cyan:#22d3ee; --mint:#34d399; --amber:#fbbf24; --red:#f87171;
+}
+*{box-sizing:border-box; border-color:var(--line);}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:'Inter',-apple-system,'Segoe UI','Noto Sans',sans-serif;-webkit-font-smoothing:antialiased;}
+.mono{font-family:'JetBrains Mono','PT Mono',ui-monospace,monospace;}
+header{position:sticky;top:0;z-index:40;background:#050810f2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.hwrap{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{font-family:'JetBrains Mono',monospace;font-weight:800;letter-spacing:.16em;font-size:12px;}
+.brand small{display:block;letter-spacing:0;font-weight:400;font-size:10px;color:var(--faint);font-family:'Inter',sans-serif;margin-top:2px;}
+.nav{display:flex;gap:6px;}
+.nav a{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;
+  padding:7px 12px;border-radius:4px;text-decoration:none;border:1px solid var(--line);color:var(--dim);}
+.nav a.on{border-color:var(--cyan);color:var(--cyan);background:#22d3ee10;}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px;}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px;}
+h1{font-size:18px;margin:0 0 6px;line-height:1.25;}
+.lead{font-size:12px;line-height:1.55;color:var(--dim);margin:0;}
+.secnum{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:800;color:var(--cyan);margin-right:6px;}
+h2{font-size:15px;margin:0 0 4px;line-height:1.3;}
+h3.sub{font-size:12px;margin:14px 0 6px;color:var(--ink);}
+.note{font-size:11px;line-height:1.5;color:var(--dim);margin:0 0 12px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.chip{border:1px solid var(--line);background:var(--panel2);color:var(--dim);border-radius:4px;
+  padding:8px 13px;font-size:12px;cursor:pointer;font-family:inherit;}
+.chip.on{border-color:var(--cyan);color:var(--cyan);background:#22d3ee1a;}
+textarea,select,input[type=number]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+  color:var(--ink);padding:9px 11px;font-size:13px;font-family:inherit;line-height:1.45;resize:vertical;}
+textarea:focus,select:focus,input[type=number]:focus{outline:none;border-color:var(--cyan);}
+::placeholder{color:var(--faint);}
+.qrow{margin-bottom:12px;}
+.qlabel{font-size:11px;line-height:1.35;color:var(--dim);margin-bottom:5px;}
+.scale{display:flex;gap:4px;}
+.scale button{flex:1;height:34px;border-radius:4px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;}
+.scale button.on{background:var(--cyan);border-color:var(--cyan);color:#04121a;}
+.scale.off{opacity:.3;pointer-events:none;}
+.scale-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:3px;}
+.linkcard{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px;}
+.linkhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+.linkname{font-size:13px;font-weight:600;}
+.skip{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--dim);cursor:pointer;white-space:nowrap;}
+.skip input{accent-color:var(--cyan);}
+.grat{background:#34d3990a;border:1px solid #34d39933;border-radius:6px;padding:12px;margin-top:14px;}
+.grat h3{margin:0 0 4px;font-size:13px;color:var(--mint);}
+.btn{font-family:'JetBrains Mono',monospace;font-weight:800;letter-spacing:.12em;font-size:11px;
+  border-radius:4px;padding:12px 20px;cursor:pointer;border:1px solid transparent;}
+.btn-p{background:var(--cyan);color:#04121a;width:100%;}
+.btn-p:disabled{opacity:.3;cursor:not-allowed;}
+.btn-o{background:transparent;border-color:var(--line);color:var(--dim);}
+.btn-mint{background:transparent;border-color:#34d39955;color:var(--mint);}
+.center{text-align:center;}
+.faint{font-size:10px;color:var(--faint);}
+.mt8{margin-top:8px;} .mt16{margin-top:16px;}
+.bar{height:6px;border-radius:3px;background:var(--line-soft);overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:3px;}
+.big{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:24px;line-height:1;}
+.dcard{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--line);
+  border-radius:6px;padding:12px;margin-bottom:10px;}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.dname{font-size:13px;font-weight:600;}
+.dmeta{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;letter-spacing:.1em;
+  padding:2px 7px;border-radius:3px;border:1px solid;}
+.t-crit{color:var(--red);border-color:#f8717155;background:#f8717114;}
+.t-watch{color:var(--amber);border-color:#fbbf2455;background:#fbbf2412;}
+.t-ok{color:var(--mint);border-color:#34d39955;background:#34d39912;}
+.textitem{background:var(--panel2);border:1px solid var(--line-soft);border-left:2px solid var(--cyan);
+  border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--dim);margin-bottom:6px;}
+.textitem b{color:var(--cyan);font-weight:600;}
+.textitem i{color:var(--mint);font-style:normal;}
+.textitem.warn{border-left-color:var(--mint);}
+.textitem.warn b{color:var(--mint);}
+.textitem.fear{border-left-color:var(--amber);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr;}}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;}
+.stat .v{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:20px;}
+.stat .l{font-size:10px;color:var(--faint);margin-top:2px;}
+.actions{display:flex;flex-wrap:wrap;gap:8px;}
+.success{text-align:center;padding:30px 16px;}
+.okcircle{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:var(--mint);background:#34d3991a;border:1px solid #34d39955;}
+/* мастер шагов */
+.step{display:none;}
+.step.on{display:block;}
+.prog{height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden;}
+.prog i{display:block;height:100%;background:var(--cyan);transition:width .25s;}
+.pnav{display:flex;justify-content:space-between;gap:8px;margin-top:16px;}
+.pnav .btn-p{flex:1;}
+.rowitem{background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;padding:10px;margin-bottom:8px;position:relative;}
+.rowitem textarea+textarea,.rowitem select+textarea{margin-top:6px;}
+.rm{position:absolute;top:4px;right:8px;background:none;border:none;color:var(--faint);cursor:pointer;font-size:13px;padding:4px;}
+.rm:hover{color:var(--red);}
+/* кураторская форма «Состояние отдела» */
+.mrow{background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;padding:10px;margin-bottom:8px;position:relative;}
+.mrow .rm{top:2px;}
+input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:4px;
+  color:var(--ink);padding:9px 11px;font-size:13px;font-family:inherit;}
+input[type=text]:focus{outline:none;border-color:var(--cyan);}
+.mgap>*,.mrow>*{margin-bottom:6px;}
+.mrow>*:last-child{margin-bottom:0;}
+.gapcalc{display:flex;gap:10px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--dim);background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:6px 10px;margin:2px 0 6px;}
+.gapcalc b{font-weight:800;}
+.fixedq{font-size:12px;font-weight:600;line-height:1.4;margin-bottom:6px;color:var(--ink);}
+.formcard{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--panel2);border:1px solid var(--line-soft);border-radius:6px;padding:10px 12px;margin-bottom:8px;}
+.formcard .dname{font-size:13px;font-weight:600;}
+.formcard .acts{display:flex;gap:6px;flex-shrink:0;}
+.formcard .acts .btn{padding:6px 10px;font-size:9px;}
+/* ── панель 5 шагов ТОС ── */
+.tocsteps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+@media(max-width:700px){.tocsteps{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:480px){.tocsteps{grid-template-columns:1fr 1fr;}}
+.tstep{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;}
+.tstep .tn{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;color:var(--faint);letter-spacing:.1em;}
+.tstep .tt{font-size:11px;font-weight:700;margin-top:3px;line-height:1.3;}
+.tstep .ts{font-size:9px;color:var(--faint);margin-top:2px;}
+.tstep.done{border-color:#34d39955;}
+.tstep.done .tn{color:var(--mint);}
+.tstep.now{border-color:var(--cyan);background:#22d3ee10;}
+.tstep.now .tn,.tstep.now .tt{color:var(--cyan);}
+/* ── табло звеньев ── */
+.linkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+@media(max-width:700px){.linkgrid{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.linkgrid{grid-template-columns:1fr;}}
+.lcard{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;position:relative;}
+.lcard:hover{border-color:var(--dim);}
+.lcard.sel{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
+.lcard.crit{border-left:3px solid var(--red);}
+.lcard.watch{border-left:3px solid var(--amber);}
+.lcard.ok{border-left:3px solid var(--mint);}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;}
+.lc-id{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);}
+.lc-name{font-size:14px;font-weight:700;margin-top:2px;}
+.lc-cur{font-size:10px;color:var(--faint);margin-top:2px;}
+.lc-body{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.lc-score{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:26px;line-height:1;flex-shrink:0;}
+.lc-spark{flex:1;min-width:0;}
+.lc-spark svg{display:block;width:100%;height:30px;}
+.lc-kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--faint);}
+.lc-kv b{color:var(--dim);font-weight:700;}
+.lc-flag{margin-top:8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;
+  letter-spacing:.12em;color:var(--red);border:1px solid #f8717155;background:#f8717114;border-radius:4px;padding:4px;}
+/* ── детализация звена ── */
+.detsec{border-top:1px dashed var(--line);padding-top:10px;margin-top:12px;}
+.detsec:first-child{border-top:none;padding-top:0;margin-top:0;}
+.gapline{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;line-height:1.5;color:var(--dim);
+  background:var(--panel2);border:1px solid var(--line-soft);border-radius:4px;padding:8px 10px;margin-bottom:6px;}
+.gapline b{font-family:'JetBrains Mono',monospace;}
+.minihead{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--faint);margin:0 0 6px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+/* ── согласие на обработку ПДн ── */
+.consent{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:12px 14px;}
+.consent.warn{border-color:#f87171aa;box-shadow:0 0 0 1px #f8717155;}
+.consent label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:12px;line-height:1.55;color:var(--dim);}
+.consent input[type=checkbox]{margin-top:2px;width:16px;height:16px;flex-shrink:0;accent-color:var(--cyan);cursor:pointer;}
+.consent a{color:var(--cyan);}
+.priv-doc h3{margin:16px 0 6px;font-size:13px;}
+.priv-doc p,.priv-doc li{font-size:12.5px;line-height:1.6;color:var(--dim);}
+.priv-doc ul{padding-left:18px;margin:4px 0;}
+.priv-doc .plh{color:var(--amber);font-weight:700;}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<header class="top">
-  <div class="brand"><div class="logo">S</div><span>Стратсессия</span><span class="tag">тест</span></div>
-  <nav class="seg">
-    <button id="nav-form" class="on" onclick="location.hash='#/'">Анкета</button>
-    <button id="nav-dash" onclick="location.hash='#/svodka'">Сводка</button>
-    <button id="nav-cur" onclick="location.hash='#/curator'">Куратор</button>
-  </nav>
+<header>
+  <div class="hwrap">
+    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6</small></div>
+    <nav class="nav">
+      <a href="#/" id="nav-form">АНКЕТА</a>
+      <a href="#/curator" id="nav-cur">ОТДЕЛ</a>
+      <a href="#/svodka" id="nav-dash">ДАШБОРД</a>
+    </nav>
+  </div>
 </header>
 
-<!-- ================= АНКЕТА ================= -->
+<!-- ══════════ АНКЕТА (мастер из 7 шагов) ══════════ -->
 <main id="view-form">
-
-  <div class="card">
-    <h1>Подготовка к стратегической сессии</h1>
-    <p class="sub">Тестовая анкета. Данные сохраняются локально в вашем браузере; ответы можно выгрузить файлом и передать куратору.</p>
-    <p class="sub">Заполняя анкету, вы даёте согласие на обработку персональных данных (п. 1 ч. 1 ст. 6 ФЗ-152). <a href="#/privacy" onclick="event.stopPropagation()">Политика конфиденциальности</a>.</p>
-  </div>
-
-  <!-- Шаг 1 -->
-  <div class="card step" data-step="1">
-    <h2>1 · О команде и бизнесе</h2>
-    <div class="grid2">
-      <fieldset><legend>ФИО</legend><input type="text" id="f-fio" placeholder="Иванова Анна Сергеевна"></fieldset>
-      <fieldset><legend>Роль в компании</legend><input type="text" id="f-role" placeholder="Руководитель отдела продаж"></fieldset>
+  <div class="panel" style="padding:12px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="mono" id="step-name" style="font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.08em">УЗКОЕ МЕСТО</span>
+      <span class="faint mono" id="step-num">ШАГ 1 ИЗ 7</span>
     </div>
-    <fieldset><legend>Компания / проект</legend><input type="text" id="f-company" placeholder="ООО «Ромашка» / проект «Альфа»"></fieldset>
-    <div class="grid2">
-      <fieldset><legend>Сфера деятельности</legend><input type="text" id="f-domain" placeholder="Производство, IT, услуги…"></fieldset>
-      <fieldset><legend>Размер команды (чел.)</legend><input type="number" id="f-teamsize" min="1" max="100000" placeholder="12"></fieldset>
+    <div class="prog" style="margin-top:8px"><i id="prog-i" style="width:14.3%"></i></div>
+  </div>
+
+  <!-- Шаг 1: гипотеза об узком месте -->
+  <section class="step on" data-step="0">
+    <div class="panel">
+      <h1>Подготовка к стратегической сессии</h1>
+      <p class="lead">Заполнение займёт 15–20 минут. Вопросы можно пропускать — кроме первого блока.
+        <b style="color:var(--mint)">Все оценки попадают только в анонимную сводку</b> — кроме благодарностей:
+        они поимённые, и их видит один модератор. Хотите сначала увидеть, во что превращаются ответы?
+        Откройте <a href="#/svodka" style="color:var(--cyan)">демо-дашборд</a> — и возвращайтесь заполнять.</p>
     </div>
-    <div class="grid2">
-      <fieldset><legend>Стадия развития</legend>
-        <select id="f-stage">
-          <option value="">— выберите —</option>
-          <option>Запуск / поиск модели</option>
-          <option>Рост</option>
-          <option>Зрелость</option>
-          <option>Поворот / трансформация</option>
-          <option>Кризис / спад</option>
-        </select>
-      </fieldset>
-      <fieldset><legend>Горизонт планирования</legend>
-        <select id="f-horizon">
-          <option value="">— выберите —</option>
-          <option>1 год</option><option>3 года</option><option>5+ лет</option>
-        </select>
-      </fieldset>
+    <div class="panel">
+      <h2><span class="secnum">01</span>Где, по-вашему, сейчас узкое место компании?</h2>
+      <p class="note">Узкое место — звено, которое ограничивает результат всей цепочки: из-за него копятся очереди
+        и срываются сроки, а остальные вынуждены ждать или подстраиваться. Спрашиваем первым делом, на свежую голову —
+        до того, как вы увидите чужие оценки.</p>
+      <div class="qlabel">Какое звено?</div>
+      <div class="chips" id="hyp-chips"></div>
+      <div class="qlabel">Тип ограничения (если понятно):</div>
+      <div class="chips" id="hyp-type"></div>
+      <div class="qlabel">К какому направлению относится?</div>
+      <div class="chips" id="hyp-dir"></div>
+      <textarea id="hyp-text" rows="3" placeholder="Почему вы так считаете? Что там происходит на практике?"></textarea>
+      <div class="faint" style="margin-top:5px">Блок обязательный: без выбора звена и обоснования анкета не отправится.</div>
     </div>
-    <fieldset><legend>Кратко о продукте / услуге</legend><textarea id="f-about" placeholder="Что делаете, для кого, в чём отличие…"></textarea></fieldset>
-  </div>
+  </section>
 
-  <!-- Шаг 2 -->
-  <div class="card step" data-step="2">
-    <h2>2 · Текущая ситуация</h2>
-    <fieldset><legend>Три главных достижения последнего года</legend>
-      <div class="ritem"><div class="rt">Достижение 1</div><input type="text" class="ach-what" placeholder="Что сделали"><textarea class="sm ach-res" placeholder="Какой результат, цифры"></textarea></div>
-      <div class="ritem"><div class="rt">Достижение 2</div><input type="text" class="ach-what" placeholder="Что сделали"><textarea class="sm ach-res" placeholder="Какой результат, цифры"></textarea></div>
-      <div class="ritem"><div class="rt">Достижение 3</div><input type="text" class="ach-what" placeholder="Что сделали"><textarea class="sm ach-res" placeholder="Какой результат, цифры"></textarea></div>
-    </fieldset>
-    <div class="grid2">
-      <fieldset><legend>Годовой оборот, ₽</legend><input type="number" id="f-rev" min="0" placeholder="120000000"></fieldset>
-      <fieldset><legend>Динамика выручки за 2 года</legend>
-        <select id="f-dyn">
-          <option value="">— выберите —</option>
-          <option>Растёт &gt;20%</option>
-          <option>Растёт до 20%</option>
-          <option>Стагнация ±10%</option>
-          <option>Падает</option>
-        </select>
-      </fieldset>
+  <!-- Шаг 2: оценка звеньев -->
+  <section class="step" data-step="1">
+    <div class="panel">
+      <h2><span class="secnum">02</span>Оцените звенья цепочки создания ценности</h2>
+      <p class="note">Шкала 1–10. Если не хватает информации по звену — отметьте «не могу оценить».
+        * — обратные вопросы: высокая оценка по ним снижает общий балл звена.</p>
+      <div id="link-blocks"></div>
     </div>
-    <fieldset><legend>Рынок</legend>
-      <div class="opts">
-        <label><input type="checkbox" name="market" value="локальный"> локальный</label>
-        <label><input type="checkbox" name="market" value="региональный"> региональный</label>
-        <label><input type="checkbox" name="market" value="федеральный"> федеральный</label>
-        <label><input type="checkbox" name="market" value="экспорт"> экспорт</label>
-      </div>
-    </fieldset>
-    <fieldset><legend>Ключевые клиенты (2–3)</legend><textarea id="f-clients" placeholder="Сегменты или компании…"></textarea></fieldset>
-    <fieldset><legend>Что сейчас больше всего радует в бизнесе?</legend><textarea id="f-joy" placeholder="Сильные стороны, ресурсы…"></textarea></fieldset>
-    <fieldset><legend>Что сейчас больше всего раздражает?</legend><textarea id="f-pain" placeholder="Проблемы, раздражители…"></textarea></fieldset>
-  </div>
+  </section>
 
-  <!-- Шаг 3 -->
-  <div class="card step" data-step="3">
-    <h2>3 · Цели и ограничения</h2>
-    <fieldset><legend>Главная цель на горизонте планирования</legend><textarea id="f-goal" placeholder="Например: выйти на оборот 300 млн ₽ с маржой 15%…"></textarea></fieldset>
-    <fieldset><legend>Три главных ограничения / проблемы</legend>
-      <div class="ritem"><input type="text" class="lim-what" placeholder="Ограничение 1: не хватает квалифицированных кадров"><textarea class="sm lim-res" placeholder="Как проявляется, последствия"></textarea></div>
-      <div class="ritem"><input type="text" class="lim-what" placeholder="Ограничение 2: …"><textarea class="sm lim-res" placeholder="Как проявляется, последствия"></textarea></div>
-      <div class="ritem"><input type="text" class="lim-what" placeholder="Ограничение 3: …"><textarea class="sm lim-res" placeholder="Как проявляется, последствия"></textarea></div>
-    </fieldset>
-    <fieldset><legend>Что мешает достичь цель сильнее всего?</legend><textarea id="f-blocker" placeholder="Главное препятствие…"></textarea></fieldset>
-    <fieldset><legend>Если бы исчезло одно препятствие — какое?</legend><textarea id="f-remove" placeholder="Что бы изменилось…"></textarea></fieldset>
-    <fieldset><legend>Насколько команда готова к изменениям?</legend>
-      <div class="opts" id="f-ready">
-        <label><input type="radio" name="ready" value="сопротивляются"> сопротивляются</label>
-        <label><input type="radio" name="ready" value="нейтральны"> нейтральны</label>
-        <label><input type="radio" name="ready" value="готовы"> готовы</label>
-        <label><input type="radio" name="ready" value="ждут перемен"> ждут перемен</label>
-      </div>
-    </fieldset>
-  </div>
+  <!-- Шаг 3: ретроспектива -->
+  <section class="step" data-step="2">
+    <div class="panel">
+      <h2><span class="secnum">03</span>Ретроспектива периода</h2>
+      <p class="note">3–5 пунктов на блок, коротко и по делу. Сводка обезличена.</p>
 
-  <!-- Шаг 4 -->
-  <div class="card step" data-step="4">
-    <h2>4 · Сценарии будущего</h2>
-    <fieldset><legend>Каким видите бизнес через горизонт планирования?</legend><textarea id="f-vision" placeholder="Опишите картину будущего…"></textarea></fieldset>
-    <fieldset><legend>Оптимистичный сценарий</legend><textarea id="f-opt" placeholder="Если всё сложится идеально…"></textarea></fieldset>
-    <fieldset><legend>Пессимистичный сценарий</legend><textarea id="f-pes" placeholder="Если ничего не менять…"></textarea></fieldset>
-    <fieldset><legend>Драйверы роста (3–5)</legend><textarea id="f-drivers" placeholder="Продукт, каналы, люди, технологии…"></textarea></fieldset>
-    <fieldset><legend>Угрозы (3–5)</legend><textarea id="f-threats" placeholder="Конкуренты, регуляторика, кадры…"></textarea></fieldset>
-  </div>
+      <h3 class="sub">Главные достижения и прорывы</h3>
+      <p class="note">Что конкретно сделали — и какой измеримый результат получили (в цифрах/фактах)?</p>
+      <div id="ach-list"></div>
+      <button class="btn btn-o" id="ach-add" type="button">+ ДОБАВИТЬ ДОСТИЖЕНИЕ</button>
 
-  <!-- Шаг 5 -->
-  <div class="card step" data-step="5">
-    <h2>5 · Стратегический фокус</h2>
-    <fieldset><legend>Приоритеты на следующий период (выберите 3)</legend>
-      <div class="opts" id="f-prior">
-        <label><input type="checkbox" value="продукт"> продукт</label>
-        <label><input type="checkbox" value="продажи"> продажи</label>
-        <label><input type="checkbox" value="маркетинг"> маркетинг</label>
-        <label><input type="checkbox" value="операционка"> операционка</label>
-        <label><input type="checkbox" value="команда"> команда</label>
-        <label><input type="checkbox" value="финансы"> финансы</label>
-        <label><input type="checkbox" value="технологии"> технологии</label>
-        <label><input type="checkbox" value="партнёрства"> партнёрства</label>
-      </div>
-    </fieldset>
-    <fieldset><legend>Чего точно НЕ будем делать?</legend><textarea id="f-notdo" placeholder="Анти-цели, отказы…"></textarea></fieldset>
-    <fieldset><legend>Что для вас сейчас главное?</legend>
-      <div class="opts">
-        <label><input type="radio" name="main" value="прибыль"> прибыль</label>
-        <label><input type="radio" name="main" value="масштаб"> масштаб</label>
-        <label><input type="radio" name="main" value="стабильность"> стабильность</label>
-        <label><input type="radio" name="main" value="команда"> команда</label>
-        <label><input type="radio" name="main" value="миссия"> миссия</label>
-      </div>
-    </fieldset>
-    <fieldset><legend>Ключевой показатель успеха</legend><input type="text" id="f-kpi" placeholder="Например: EBITDA-маржа 18%"></fieldset>
-    <fieldset><legend>Настроение перед сессией</legend>
-      <div class="opts" id="f-mood">
-        <label><input type="radio" name="mood" value="🔥"> 🔥 воодушевлён</label>
-        <label><input type="radio" name="mood" value="🙂"> 🙂 спокоен</label>
-        <label><input type="radio" name="mood" value="😐"> 😐 насторожен</label>
-        <label><input type="radio" name="mood" value="😬"> 😬 тревожно</label>
-      </div>
-    </fieldset>
-  </div>
+      <h3 class="sub">Главные ошибки и уроки</h3>
+      <p class="note">В чём ошиблись / что не сработало — и какой управленческий вывод сделали?</p>
+      <div id="mis-list"></div>
+      <button class="btn btn-o" id="mis-add" type="button">+ ДОБАВИТЬ ОШИБКУ</button>
 
-  <!-- Согласие -->
-  <div class="card consent" id="consent-box">
-    <div class="check">
-      <label>
-        <input type="checkbox" id="consent-check">
-        <span>Я даю согласие на обработку моих персональных данных (ФИО, роль, компания) в целях подготовки и проведения стратегической сессии. Основание — п. 1 ч. 1 ст. 6 ФЗ-152 «О персональных данных». <a href="#/privacy" onclick="event.stopPropagation()">Политика конфиденциальности</a>.</span>
-      </label>
+      <h3 class="sub">Что беспокоит сейчас?</h3>
+      <textarea id="r-worry" rows="2" placeholder="Свободная форма"></textarea>
     </div>
-    <div class="warn" id="consent-warn">Чтобы отправить анкету, отметьте согласие на обработку персональных данных.</div>
-  </div>
+  </section>
 
-  <div class="btnrow">
-    <button class="btn ghost" id="btn-prev">← Назад</button>
-    <button class="btn pri" id="btn-next">Далее →</button>
-  </div>
-  <p class="hint" id="step-hint"></p>
-
-  <div class="card" id="done" hidden>
-    <div class="msg ok">Анкета сохранена. Спасибо! Теперь вы можете выгрузить файл с ответами и передать его куратору.</div>
-    <fieldset style="margin-top:16px"><legend>Выгрузка для куратора</legend>
-      <p class="dim">Скачайте JSON-файл и отправьте его куратору удобным способом (почта, мессенджер, облако). Куратор импортирует его на вкладке «Куратор».</p>
-      <div class="btnrow" style="justify-content:flex-start">
-        <button class="btn pri" onclick="exportJSON()">⬇ Скачать JSON</button>
-        <button class="btn ghost" onclick="fillDemo()">Заполнить демо</button>
+  <!-- Шаг 4: благодарности -->
+  <section class="step" data-step="3">
+    <div class="panel">
+      <h2><span class="secnum">04</span>Благодарности</h2>
+      <div class="grat" style="margin-top:0">
+        <h3>Кому из коллег вы благодарны за этот период?</h3>
+        <p class="note">Поимённые благодарности видит только модератор — в общую сводку они не попадают.
+          Третий вопрос важен: он превращает благодарность в условие успеха, которое стоит повторить.</p>
+        <div id="grat-list"></div>
+        <button class="btn btn-mint" id="grat-add" type="button">+ ЕЩЁ БЛАГОДАРНОСТЬ</button>
       </div>
-    </fieldset>
+    </div>
+  </section>
+
+  <!-- Шаг 5: оценка периода -->
+  <section class="step" data-step="4">
+    <div class="panel">
+      <h2><span class="secnum">05</span>Оценка периода</h2>
+      <p class="note">Поставьте периоду общий балл — и назовите три главные причины, чего не хватило до 10 из 10.</p>
+      <div class="qlabel">Ваша оценка периода</div>
+      <div class="scale" id="period-scale"></div>
+      <div id="period-labels"></div>
+      <h3 class="sub">Три главные причины, почему не 10</h3>
+      <div class="qrow"><textarea id="pr-1" rows="1" placeholder="Причина 1"></textarea></div>
+      <div class="qrow"><textarea id="pr-2" rows="1" placeholder="Причина 2"></textarea></div>
+      <div class="qrow"><textarea id="pr-3" rows="1" placeholder="Причина 3"></textarea></div>
+    </div>
+  </section>
+
+  <!-- Шаг 6: настрой -->
+  <section class="step" data-step="5">
+    <div class="panel">
+      <h2><span class="secnum">06</span>Ваш настрой перед сессией</h2>
+      <p class="note">Честная оценка 1–10. Сводка анонимна — она нужна модератору, чтобы понять, с чем входит команда.</p>
+      <div id="resource-rows"></div>
+      <h3 class="sub">И пара цифр за последние 3 месяца (в процентах)</h3>
+      <div class="grid3">
+        <div><div class="qlabel">% задач, которые приносили удовольствие</div><input type="number" id="pct-fun" min="0" max="100" placeholder="0–100"></div>
+        <div><div class="qlabel">% времени на стратегию — факт</div><input type="number" id="pct-capf" min="0" max="100" placeholder="0–100"></div>
+        <div><div class="qlabel">% времени на стратегию — готов(а) в новом периоде</div><input type="number" id="pct-capp" min="0" max="100" placeholder="0–100"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Шаг 7: ожидания и страх -->
+  <section class="step" data-step="6">
+    <div class="panel">
+      <h2><span class="secnum">07</span>Ожидания от сессии</h2>
+      <div class="qrow">
+        <div class="qlabel">Что для вас будет лучшим результатом сессии? Без чего уходить нельзя?</div>
+        <textarea id="expect-best" rows="2"></textarea>
+      </div>
+      <div class="qrow">
+        <div class="qlabel">Ваш главный страх: что может пойти не так на сессии или после неё?</div>
+        <textarea id="expect-fear" rows="2"></textarea>
+      </div>
+      <div class="consent" id="consent-box">
+        <label>
+          <input type="checkbox" id="consent-check">
+          <span>Я даю согласие модератору сессии (оператору персональных данных) на обработку указанных мною
+            в анкете персональных данных — имени, оценок и свободных текстовых ответов — в целях подготовки
+            и проведения стратегической сессии. Передача третьим лицам не осуществляется. Подтверждаю, что лица,
+            которых я упоминаю в ответах (в том числе в благодарностях), мной проинформированы об этом.
+            <a href="#/privacy">Политика обработки персональных данных →</a></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Навигация мастера -->
+  <div class="pnav">
+    <button class="btn btn-o" id="btn-back" type="button" style="visibility:hidden">← НАЗАД</button>
+    <button class="btn btn-p" id="btn-next" type="button" disabled>ДАЛЕЕ →</button>
   </div>
+  <div class="faint mt8 center" id="nav-hint">Чтобы идти дальше, ответьте на блок 01 — про узкое место</div>
+  <div class="center mt16"><a class="btn btn-o" href="#/svodka" style="display:inline-block;text-decoration:none">СНАЧАЛА ПОСМОТРЕТЬ ДЕМО-ДАШБОРД →</a></div>
+  <div class="faint mt16 center">Тестовая версия: ответы сохраняются только на этом устройстве</div>
 </main>
 
-<!-- ================= СВОДКА ================= -->
-<main id="view-dash" hidden>
-
-  <div class="card">
-    <h1>Сводка по анкетам</h1>
-    <p class="sub">Загрузите JSON-файлы из анкет участников, чтобы увидеть общую картину. Расчёты выполняются локально в браузере.</p>
-    <div id="dz" class="dz">Перетащите сюда .json файлы или <u>выберите файл</u><input type="file" id="file-in" accept=".json,application/json" multiple hidden></div>
-    <p class="hint" id="dz-count"></p>
-  </div>
-
-  <div id="dash" hidden>
-    <div class="card">
-      <h2>Общая статистика</h2>
-      <div class="stat3">
-        <div class="stat"><b id="st-n">0</b><span>анкет загружено</span></div>
-        <div class="stat"><b id="st-team"></b><span>медианный размер команды</span></div>
-        <div class="stat"><b id="st-rev"></b><span>суммарный оборот, ₽</span></div>
-      </div>
-      <div class="stat3">
-        <div class="stat"><b id="st-stage"></b><span>доминирующая стадия</span></div>
-        <div class="stat"><b id="st-dyn"></b><span>динамика выручки</span></div>
-        <div class="stat"><b id="st-ready"></b><span>готовность к изменениям</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Ограничения (ТОС)</h2>
-      <p class="dim">Топ упоминаемых ограничений — кандидаты на роль системного узкого места.</p>
-      <table id="tab-lim"><thead><tr><th>#</th><th>Ограничение</th><th>Упоминаний</th><th>Доля</th><th style="width:34%">Интенсивность</th></tr></thead><tbody></tbody></table>
-    </div>
-
-    <div class="card">
-      <h2>Кластеры ограничений</h2>
-      <p class="dim">Группы близких по смыслу ограничений — где концентрируется основная боль команды.</p>
-      <div id="clust"></div>
-    </div>
-
-    <div class="card">
-      <h2>Цели</h2>
-      <div id="goals"></div>
-    </div>
-
-    <div class="card">
-      <h2>Приоритеты</h2>
-      <div id="prio"></div>
-    </div>
-
-    <div class="card">
-      <h2>Готовность к изменениям</h2>
-      <div id="ready"></div>
-    </div>
-
-    <div class="card">
-      <h2>Настроение команды</h2>
-      <div id="moods"></div>
-    </div>
-
-    <div class="card">
-      <h2>Что радует и что раздражает</h2>
-      <div class="grid2">
-        <div><h3 style="margin-top:0">Радует</h3><div id="joys"></div></div>
-        <div><h3 style="margin-top:0">Раздражает</h3><div id="pains"></div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Выгрузка для ИИ</h2>
-      <p class="dim">Сводный промпт со всеми данными — вставьте его в ИИ-ассистента для подготовки повестки сессии.</p>
-      <textarea class="mono" id="ai-out" readonly style="width:100%"></textarea>
-      <div class="btnrow" style="justify-content:flex-start;margin-top:10px">
-        <button class="btn pri" onclick="copyAI()">Скопировать</button>
-        <button class="btn ghost" onclick="exportReport()">⬇ Скачать сводку (.txt)</button>
-        <button class="btn ghost sm" onclick="document.getElementById('dash').hidden=true;document.getElementById('dz').scrollIntoView({behavior:'smooth'})">Загрузить ещё</button>
-      </div>
-    </div>
-  </div>
-</main>
-
-<!-- ================= КУРАТОР ================= -->
+<!-- ══════════ КУРАТОРСКАЯ ФОРМА «СОСТОЯНИЕ ОТДЕЛА» (лист 4 Excel 4.0) ══════════ -->
 <main id="view-curator" hidden>
-  <div class="card">
-    <h1>Куратор</h1>
-    <p class="sub">Импорт анкет участников (JSON-файлы), просмотр отдельных анкет и очистка тестовых данных. Всё работает локально в браузере.</p>
+  <div class="panel">
+    <h1>Состояние отдела</h1>
+    <p class="lead">Заполняется куратором и командой отдела <b style="color:var(--mint)">до стратсессии</b>.
+      На самой сессии время не тратим на сбор фактов — сразу сверяем разрывы «план–факт», обсуждаем версии причин
+      и выбираем решение. Чем конкретнее цифры, тем меньше субъективности в зале.</p>
+  </div>
 
-    <div class="tabs">
-      <button class="on" data-tab="imp" onclick="curTab('imp')">Импорт</button>
-      <button data-tab="ank" onclick="curTab('ank')">Анкеты</button>
-      <button data-tab="adm" onclick="curTab('adm')">Администрирование</button>
+  <div class="panel">
+    <h2><span class="secnum">00</span>Кто заполняет</h2>
+    <div class="grid2">
+      <div><div class="qlabel">Отдел *</div><input type="text" id="cur-dept" list="dept-list" placeholder="Название отдела">
+        <datalist id="dept-list"></datalist></div>
+      <div><div class="qlabel">Куратор (ФИО) *</div><input type="text" id="cur-person" placeholder="ФИО куратора отдела"></div>
     </div>
+  </div>
 
-    <div id="cur-imp">
-      <h3>Импорт анкет</h3>
-      <p class="dim">Перетащите JSON-файлы, полученные от участников, или выберите их на диске. Можно импортировать сразу несколько файлов.</p>
-      <div id="dz2" class="dz">Перетащите сюда .json файлы или <u>выберите файл</u><input type="file" id="cur-file-in" accept=".json,application/json" multiple hidden></div>
-      <p class="hint" id="cur-imp-log"></p>
-    </div>
+  <div class="panel">
+    <h2><span class="secnum">01</span>Внешний контур: рынок, клиенты и продукт</h2>
+    <p class="note">Три вопроса для анализа. Факты — что реально наблюдаете; второе поле — что из этого вынести на обсуждение сессии.</p>
+    <div id="ext-list"></div>
+  </div>
 
-    <div id="cur-ank" hidden>
-      <h3>Загруженные анкеты</h3>
-      <p class="dim" id="cur-count"></p>
-      <div id="cur-list"></div>
-    </div>
+  <div class="panel">
+    <h2><span class="secnum">02</span>План–факт по ключевым метрикам отдела</h2>
+    <p class="note">Только числа в полях «План» и «Факт». Разрыв и % выполнения считаются автоматически.
+      Учтите: для метрик «меньше = лучше» (затраты, брак, сроки) положительный разрыв — это плохо, интерпретируйте наоборот.</p>
+    <div id="met-list"></div>
+    <button class="btn btn-o" id="met-add" type="button">+ ДОБАВИТЬ МЕТРИКУ</button>
+  </div>
 
-    <div id="cur-adm" hidden>
-      <h3>Администрирование</h3>
-      <div class="snote warnnote">Очистка удалит все локально сохранённые анкеты. Перед очисткой рекомендуется выгрузить бэкап.</div>
-      <div class="btnrow" style="justify-content:flex-start">
-        <button class="btn ghost" onclick="backupAll()">⬇ Бэкап всех анкет (JSON)</button>
-        <button class="btn ghost" onclick="wipeAll()">Очистить хранилище</button>
-        <button class="btn ghost" onclick="buildDemoSet()">Сгенерировать 8 демо-анкет</button>
-      </div>
-      <p class="hint" id="adm-log"></p>
+  <div class="panel">
+    <h2><span class="secnum">03</span>Проблемы до сессии: причины и варианты решений</h2>
+    <p class="note">Стандарт формулировки проблемы (обязателен): наблюдаемый <b>факт + измерение + период</b>.
+      Эталон: «Брак 15% на входе при обещанном сроке 3 дня, второй квартал подряд». Два варианта решения —
+      быстрый (эксплуатация/подчинение, до 2 недель, без бюджета) и ресурсный (расширение, 3–6 месяцев).</p>
+    <div id="prob-list"></div>
+    <button class="btn btn-o" id="prob-add" type="button">+ ДОБАВИТЬ ПРОБЛЕМУ</button>
+  </div>
+
+  <div class="panel">
+    <h2><span class="secnum">04</span>Точки роста и инициативы на следующий период</h2>
+    <div id="grow-list"></div>
+    <button class="btn btn-o" id="grow-add" type="button">+ ДОБАВИТЬ ИНИЦИАТИВУ</button>
+  </div>
+
+  <div class="panel">
+    <h2><span class="secnum">05</span>Кросс-функциональный контур и правила-ограничения</h2>
+    <p class="note">Отвечайте фактами, не мнениями. Особенно вопрос 1 — обязательно с цифрой.</p>
+    <div id="cross-list"></div>
+  </div>
+
+  <div class="panel">
+    <button class="btn btn-p" id="cur-save" type="button">СОХРАНИТЬ ФОРМУ ОТДЕЛА</button>
+    <div class="faint mt8" id="cur-status"></div>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin-bottom:10px">Сохранённые формы отделов</h2>
+    <div id="cur-forms"></div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn btn-o" id="cur-exp" type="button">ЭКСПОРТ ВСЕХ (JSON)</button>
+      <button class="btn btn-o" id="cur-imp-btn" type="button">ИМПОРТ</button>
+      <button class="btn btn-o" id="cur-clear" type="button" style="border-color:#f8717155;color:var(--red)">ОЧИСТИТЬ</button>
+      <input type="file" id="cur-imp-file" accept=".json,application/json" multiple hidden>
     </div>
+    <div class="faint mt8" id="cur-imp-status"></div>
+    <div class="faint mt8">Формы лежат в этом браузере. Чтобы передать модератору — скачайте файл формы кнопкой
+      «Файл» и отправьте; модератор импортирует его к себе. Данные кураторских форм не смешиваются с анкетами участников.</div>
   </div>
 </main>
 
-<!-- ================= ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ ================= -->
+<!-- ══════════ ДАШБОРД (модератор) ══════════ -->
+<main id="view-dash" hidden>
+  <div class="panel">
+    <h1>Дашборд — сводка оценок</h1>
+    <p class="lead">Так выглядит картина, которую модератор видит перед сессией: где узкое место, по каким звеньям
+      нет единого мнения, с каким настроем входит команда. Блок благодарностей — строго для модератора,
+      группе на реальной сессии его не показываем.</p>
+  </div>
+  <div class="panel">
+    <p class="minihead" style="margin-bottom:8px">5 шагов ТОС · фокус сессии</p>
+    <div class="tocsteps">
+      <div class="tstep done"><div class="tn">ШАГ 1 · ПРОЙДЕН</div><div class="tt">Найти ограничение</div><div class="ts">это делает дашборд</div></div>
+      <div class="tstep now"><div class="tn">ШАГ 2 · СЕЙЧАС</div><div class="tt">Максимально использовать сейчас</div><div class="ts">раскачать без бюджета</div></div>
+      <div class="tstep"><div class="tn">ШАГ 3</div><div class="tt">Подчинить остальное вперёд</div><div class="ts">все под ограничение</div></div>
+      <div class="tstep"><div class="tn">ШАГ 4</div><div class="tt">Расширить ограничение</div><div class="ts">ресурсный проект</div></div>
+      <div class="tstep"><div class="tn">ШАГ 5</div><div class="tt">Не дать инерции вернуться</div><div class="ts">новый цикл</div></div>
+    </div>
+    <p class="note" style="margin:10px 0 0">По ТОС система работает с одним ограничением за цикл. Сессия идёт по шагам —
+      сначала находим ограничение (это уже сделано до сессии), дальше обсуждаем, как его раскачать.</p>
+  </div>
+  <div id="dash-body"></div>
+  <div id="link-detail"></div>
+  <div class="panel">
+    <h2 style="margin-bottom:10px">Данные для анализа</h2>
+    <div class="actions">
+      <button class="btn btn-o" id="exp-json" type="button">ЭКСПОРТ JSON</button>
+      <button class="btn btn-o" id="exp-csv" type="button">ЭКСПОРТ CSV</button>
+      <button class="btn btn-o" id="imp-btn" type="button">ИМПОРТ JSON</button>
+      <button class="btn btn-o" id="clear" type="button" style="border-color:#f8717155;color:var(--red)">ОЧИСТИТЬ ВСЁ</button>
+      <input type="file" id="imp-file" accept=".json,application/json" multiple hidden>
+    </div>
+    <div class="faint mt8" id="imp-status"></div>
+    <div class="faint mt8">CSV — оценки в длинном формате (строка = участник × звено), открывается в Excel.
+      JSON — полная копия всех данных.</div>
+  </div>
+</main>
+
+<!-- ══════════ ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ ══════════ -->
 <main id="view-privacy" hidden>
-  <div class="card">
+  <div class="panel priv-doc">
     <h1>Политика обработки персональных данных</h1>
-    <p class="sub">Приложение «Стратсессия» (тестовая версия)</p>
-    <div class="prose">
+    <p class="note" style="margin-bottom:4px"><b style="color:var(--amber)">Черновик.</b> Реквизиты оператора и сроки хранения подставляет модератор
+      перед публикацией — они отмечены <span class="plh">янтарным</span>.</p>
 
-      <h3>1. Общие положения</h3>
-      <p>Настоящая Политика определяет порядок обработки персональных данных в приложении «Стратсессия» (далее — Приложение) и соответствует требованиям Федерального закона № 152-ФЗ «О персональных данных».</p>
-      <p>Используя Приложение и заполняя анкету, вы подтверждаете согласие с условиями настоящей Политики.</p>
+    <h3>1. Общие сведения</h3>
+    <p>Оператор персональных данных: <span class="plh">[ФИО / ИП / самозанятый, реквизиты]</span>.
+      Контакт для вопросов по обработке ПДн: <span class="plh">[телефон / e-mail]</span>.
+      Настоящая политика описывает обработку данных, собираемых веб-приложением «Стратсессия» (анкета участника
+      и кураторская форма отдела) при подготовке к стратегической сессии.</p>
 
-      <h3>2. Оператор персональных данных</h3>
-      <p>Оператором персональных данных является <span class="plh">[ФИО / наименование ИП или организации — указать при запуске]</span>, контактный e-mail: <span class="plh">[e-mail оператора]</span>.</p>
+    <h3>2. Состав собираемых персональных данных</h3>
+    <ul>
+      <li>имя участника;</li>
+      <li>оценки по шкалам 1–10 и числовые ответы;</li>
+      <li>свободные текстовые ответы (гипотезы об узком месте, достижения, ошибки, ожидания, страхи);</li>
+      <li>поимённые благодарности в адрес коллег — персональные данные третьих лиц, упомянутых участником.</li>
+    </ul>
 
-      <h3>3. Состав обрабатываемых данных</h3>
-      <p>В анкете запрашиваются: фамилия, имя, отчество; роль в компании; наименование компании / проекта; сфера деятельности; сведения о бизнесе (оборот, динамика выручки, клиенты, достижения, ограничения, цели и т. п.).</p>
-      <p>Приложение не запрашивает паспортные данные, адреса регистрации, данные банковских карт и иные избыточные сведения.</p>
+    <h3>3. Цели обработки</h3>
+    <p>Подготовка и проведение стратегической сессии: формирование обезличенной сводки оценок, карты узких мест,
+      анализ командного настроя. Иные цели не преследуются.</p>
 
-      <h3>4. Цели обработки</h3>
-      <p>Персональные данные обрабатываются в целях подготовки и проведения стратегической сессии: обобщения ответов участников, формирования сводных материалов для фасилитатора сессии.</p>
+    <h3>4. Правовые основания</h3>
+    <p>Согласие субъекта персональных данных на обработку его персональных данных — п. 1 ч. 1 ст. 6
+      Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных». Согласие даётся участником
+      отметкой в анкете перед отправкой.</p>
 
-      <h3>5. Правовые основания</h3>
-      <p>Обработка осуществляется на основании согласия субъекта персональных данных (п. 1 ч. 1 ст. 6 ФЗ-152), которое вы даёте установкой соответствующей отметки в анкете перед отправкой.</p>
+    <h3>5. Порядок и сроки обработки и хранения</h3>
+    <p>Данные обрабатываются до достижения цели, а затем <span class="plh">[удаляются / хранятся N лет]</span>.
+      Хранение: на устройстве участника (локальное хранилище браузера) и у модератора в виде файлов
+      экспорта; серверная передача данных не осуществляется.</p>
 
-      <h3>6. Порядок хранения и защиты</h3>
-      <p>Заполненная анкета сохраняется локально в браузере респондента в виде JSON-файла. Выгрузка и передача файла куратору осуществляются респондентом самостоятельно. Передача по каналам связи (почта, мессенджеры) выполняется респондентом на свой страх и риск.</p>
+    <h3>6. Передача третьим лицам</h3>
+    <p>Не осуществляется. Участник вправе скачать файл со своими ответами и передать его модератору самостоятельно;
+      иные получатели отсутствуют.</p>
 
-      <h3>7. Сроки хранения и уничтожение</h3>
-      <p>Данные хранятся <span class="plh">[срок хранения — указать при запуске, например: до завершения стратегической сессии и не более 1 года]</span>, после чего подлежат удалению или обезличиванию.</p>
+    <h3>7. Обезличивание</h3>
+    <p>Агрегированные показатели сводки (баллы звеньев, отклонения, настроение команды) формируются
+      в обезличенном виде и не позволяют идентифицировать участника.</p>
 
-      <h3>8. Права субъекта персональных данных</h3>
-      <p>Вы вправе запросить уточнение, блокирование или удаление своих персональных данных, а также отозвать согласие, обратившись к оператору по контактному e-mail.</p>
+    <h3>8. Права субъекта</h3>
+    <p>Субъект вправе получить информацию об обработке своих данных, потребовать уточнения, блокирования
+      или удаления, а также отозвать согласие, обратившись к оператору по контактам из п. 1. Отзыв согласия
+      означает невозможность участия в сессии через анкету.</p>
 
-      <h3>9. Контакты оператора</h3>
-      <p>По всем вопросам, связанным с обработкой персональных данных, обращайтесь: <span class="plh">[ФИО, e-mail, телефон оператора]</span>.</p>
+    <h3>9. Меры защиты</h3>
+    <p>Данные не передаются по сети на сервер оператора: они сохраняются локально в браузере участника,
+      перенос к модератору — только файлами экспорта по инициативе участника. Доступ к данным имеют
+      участник и модератор.</p>
 
+    <div class="actions" style="margin-top:16px">
+      <a class="btn btn-o" href="#/" style="display:inline-block;text-decoration:none">← ВЕРНУТЬСЯ К АНКЕТЕ</a>
     </div>
   </div>
 </main>
-
-<footer class="foot">Стратсессия · приложение для подготовки к стратегической сессии · данные обрабатываются локально в браузере</footer>
-</div>
 
 <script>
-"use strict";
-/* ===== Константы и хранилище ===== */
+'use strict';
+/* ── Методология (зафиксированная терминология v1.2/1.3) ── */
+const LINKS=[
+  {id:'sales',name:'Продажи'},{id:'plan',name:'Планирование'},{id:'supply',name:'Снабжение'},
+  {id:'prod',name:'Производство'},{id:'logi',name:'Логистика'},{id:'fin',name:'Финансы'}
+];
+const Q=[
+  'Сотрудники звена понимают свою зону ответственности и критерии оценки их работы',
+  'Выполнение планов',
+  'Скорость реакции на запросы других отделов и изменения',
+  'Из-за этого звена у других звеньев срываются сроки',
+  'Качество на выходе',
+  'Проблемы звена системно повторяются'
+];
+const REV=[3,5]; /* обратные вопросы: формулируем прямо негативно, без «НЕ» */
+const RESOURCE=['Уровень моей энергии','Я понимаю цели сессии','Уровень доверия в команде','Готовность команды к изменениям'];
+const TYPES={capacity:'Мощность',market:'Рынок',rules:'Правила'};
+const DIRS=['Целевой продукт','Сервис','Производительность','Другое'];
+const NAMES=['А. Волкова','Д. Ким','М. Гареев','И. Сорокин','Е. Панова','О. Третьяк',
+  'Р. Шаяхметов','Н. Одинцова','В. Кравцов','Л. Фомина','П. Садовников','Ю. Беркутова'];
 const LS_KEY='strat_test_v3';
-const $=s=>document.querySelector(s);
-const $$=s=>[...document.querySelectorAll(s)];
-function loadAll(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch(e){return[]}}
-function saveAll(a){localStorage.setItem(LS_KEY,JSON.stringify(a))}
 
-/* ===== Мастер шагов ===== */
-const steps=$$('.step');
-let curStep=1;
+/* ── Демо-данные «компании-примера» (9 участников, ограничение — Производство).
+      Показываются в сводке, пока реальных анкет < 4, чтобы один человек
+      сразу увидел ценность дашборда. Детерминированный генератор. ── */
+function buildDemo(){
+  let s=42;const rnd=()=>((s=s*1664525+1013904223>>>0)/4294967296);
+  const clamp=v=>Math.max(1,Math.min(10,Math.round(v)));
+  const prof={ /* [обычный вопрос, обратный вопрос] базовые уровни по звеньям */
+    sales:[7,3],plan:[5,6],supply:[6,5],prod:[3,8],logi:[5,6],fin:[7,3]
+  };
+  const hypDefs={
+    prod:{type:'capacity',dir:'Производительность',texts:['Линия встаёт каждую неделю, все сроки упираются в цех','Очередь заказов перед производством растёт третий месяц','Цех не вывозит объём, остальные звенья простаивают','Всё горит из-за производства, оттуда и начинать','Узкое место — оборудование цеха, это видно по простоям']},
+    logi:{type:'capacity',dir:'Сервис',texts:['Отгрузки срываются на складе, машины ждут по полдня']},
+    plan:{type:'rules',dir:'Производительность',texts:['Планерки есть, а плана фактически нет — каждый день аврал']},
+    supply:{type:'market',dir:'Целевой продукт',texts:['Сырьё привозят в последний момент, производство стоит']}
+  };
+  const ach=[['Запустили вторую смену','Выпуск вырос с 420 до 610 единиц в месяц'],['Закрыли крупный контракт','1,2 млн ₽, загрузка цеха на 3 месяца вперёд'],['Навели порядок на складе','Поиск позиции: 25 мин → 7 мин'],['Сократили брак на линии','С 4,1% до 2,6% за квартал'],['Новый менеджер по продажам вышел на план','7 сделок на 3,4 млн ₽ за квартал'],['Починили систему заявок в снабжение','Согласование заявки: 5 дней → 1 день']];
+  const mis=[['Сорвали отгрузку ключевому клиенту','Сроки считать от ограничения, а не от склада'],['Потеряли неделю из-за простоя линии','Профилактику нельзя откладывать «на после сезона»'],['Два заказа ушли конкуренту по срокам','Нельзя обещать срок до проверки загрузки цеха'],['Отчётность собирали вручную до ночи','Цифра без владельца не работает — назначать ответственного'],['Поставщик подвёл по срокам второй раз','Дублирующий поставщик на критичные позиции'],['Согласования в финансах заняли две недели','Лимиты вместо согласований: рамка вместо переписки']];
+  const worry=['Уход двух наладчиков','Рост цен на сырьё','Пенсионный возраст ключевых мастеров','Кассовые разрывы в декабре','Новый конкурент зашёл с демпингом','Износ основной линии — замена не запланирована'];
+  const grats=[['М. Гареев','Выручил со срочной закупкой','Личный контакт с поставщиком — повторять через договор, а не героизм'],['И. Сорокин','Держал смену в аврал','Сработал запасной график пересменок'],['Е. Панова','Разрулила отгрузку в пятницу вечером','Машину забронировали заранее, а не в день отгрузки']];
+  const perScore=[6,7,6,5,7,6,6,7,5];
+  const reasons=[['Нет прозрачных планов по загрузке цеха','Много ручной работы в отчётности','Решения принимаются медленно'],['Кадровый голод в цехе','Срывы сроков перед клиентами','Пожары вместо плановой работы']];
+  const exp=['Договориться, что чиним в первую очередь','Чтобы производство перестало быть вечным оправданием','Уйти с понятным планом, а не с протоколом','Честно увидеть, где мы тормозим сами','Чтобы решения дожили хотя бы до весны','Общая картина вместо шести отдельных правд'];
+  const fear=['Решения снова не доживут до весны','Производство отобьёт любые выводы цифрами «с поля»','Сессия закончится протоколом, а не планом','Все согласятся в зале и разойдутся в цехах','Не хватит данных, спор перейдёт в мнения','Найдём ограничение, но побоимся его трогать'];
+  const hypKeys=['prod','prod','prod','prod','prod','logi','plan','supply','prod'];
+  return hypKeys.map((hk,i)=>{
+    const links={};
+    LINKS.forEach(l=>{
+      const [b,rb]=prof[l.id];
+      links[l.id]={skipped:false,scores:Q.map((_,qi)=>{
+        const rev=REV.includes(qi);
+        /* у трети участников мнение по планированию противоположное → демо флага σ
+           (на обратных вопросах сдвиг зеркальный: «всё хорошо» = низкий балл по обратному) */
+        const split=l.id==='plan'?(i%3===0?(rev?-5:5):(rev?3:-3)):0;
+        return clamp((rev?rb:b)+split+(rnd()-0.5)*2.4);
+      })};
+    });
+    const hd=hypDefs[hk];
+    return {id:'demo'+(i+1),ts:'2026-11-2'+(i%9)+'T09:00:00.000Z',
+      hyp:{link:hk,type:hd.type,direction:hd.dir,text:hd.texts[i%hd.texts.length]},
+      links,
+      retro:{achievements:[{what:ach[i%6][0],result:ach[i%6][1]},{what:ach[(i+3)%6][0],result:ach[(i+3)%6][1]}],
+             mistakes:[{what:mis[i%6][0],lesson:mis[i%6][1]}],
+             worry:worry[i%6]},
+      grat:i<3?[{to:grats[i][0],what:grats[i][1],why:grats[i][2]}]:[],
+      period:{score:perScore[i],reasons:reasons[i%2]},
+      resource:[clamp(6+(rnd()-0.5)*3),clamp(6+(rnd()-0.5)*3),clamp(7+(rnd()-0.5)*3),clamp(7+(rnd()-0.5)*3)],
+      pct:{fun:Math.round(35+rnd()*35),capFact:Math.round(3+rnd()*8),capPlan:Math.round(10+rnd()*18)},
+      expect:{best:exp[(i+1)%6],fear:fear[i%6]}};
+  });
+}
+const DEMO_SUBS=buildDemo();
+const DEMO_MIN=4; /* меньше реальных анкет — сводка работает в демо-режиме */
+
+/* Демо-формы кураторов для компании-примера (та же детерминированная логика).
+   Заполняют табло звеньев и детализацию, пока реальные кураторы не внесли формы. */
+function buildDemoCur(){
+  const defs={
+    prod:{curator:'И. Сорокин',pf:72,
+      m:[['Выпуск, шт/мес',600,432],['Брак, %',3,7.8],['Срок цикла, дней',5,8.6]],
+      hyp:'Линия 2008 г., плановая профилактика срывается; не хватает двух наладчиков.',
+      q:'Брать ли вторую линию в аренду на пик сезона?',
+      prob:['Срыв сроков 40% заказов, третий квартал подряд; цена — неустойки ~900 тыс. ₽/квартал','Износ линии + кадровый голод в цехе'],
+      sol1:'Пересменка 2-го наладчика между сменами; профилактика по жёсткому графику — без бюджета, 2 недели',
+      sol2:'Аренда линии + найм 2 наладчиков — 3–6 месяцев, ~350 тыс. ₽/мес',
+      cross:['Снабжение привозит сырьё партиями по 5 дней — цех простаивает первую смену; 12% рабочего времени','Новая инициатива продаж (срочные заказы за 48ч) уронит план выпуска на 15%','Правило «заявка в снабжение за 3 дня» при цикле поставки 5 дней','Главная метрика «выпуск шт» растит запасы готовой продукции, которую продажи не вывозят']},
+    plan:{curator:'Д. Ким',pf:81,
+      m:[['План выполнен в срок, %',95,77],['Среднее согласование, дней',2,6]],
+      hyp:'План считается вручную, загрузка цеха видна только в конце месяца.',
+      q:'Внедрять ли сквозное планирование от ограничения?',
+      prob:['План выполнен в срок только на 77%, второй квартал','Ручной расчёт плана, нет видимости загрузки ограничения'],
+      sol1:'Еженедельный план от фактической загрузки цеха — 2 недели, без бюджета',
+      sol2:'ПО планирования — 3–6 месяцев',
+      cross:['Цех узнаёт план изменений за 2 дня — перенастройки съедают 8% мощности','Автоматизация отчётности увеличит нагрузку на цех на этапе внедрения','KPI плановика «% выполнения плана» провоцирует завышать план','Метрика «план в срок» ломается без данных о мощности ограничения в реальном времени']},
+    sales:{curator:'А. Волкова',pf:91,
+      m:[['Выручка, млн ₽/мес',12,11.2],['Конверсия, %',22,19]],
+      hyp:'Сроки отгрузки растут, конкурент берёт тех, кому мы не отвечаем за 2 дня.',
+      q:'Перестать ли обещать срок без проверки загрузки цеха?',
+      prob:['Потеряно 2 крупных заказа по срокам за квартал','Обещаем сроки без проверки загрузки цеха'],
+      sol1:'Запрет обещать срок без подтверждения планирования — немедленно, без бюджета',
+      sol2:'CRM с контролем сроков — 3–6 месяцев',
+      cross:['Производство не сообщает риски срыва заранее — узнаём от клиента','Акция на срочные заказы увеличит отказной поток для производства','KPI «выручка» без учёта маржинальности гонит менеджеров в демпинг','Рост выручки без роста прохода: запасы готовой продукции растут']},
+    supply:{curator:'М. Гареев',pf:96,
+      m:[['Закрыто заявок в срок, %',95,93],['Запас сырья, дней',10,14]],
+      hyp:'Единственный поставщик критичной позиции; цены растут, замены нет.',
+      q:'Нужен ли второй поставщик по критичным позициям, несмотря на +6% цены?',
+      prob:['Поставщик подвёл по срокам второй раз за полгода','Монополия на критичную позицию сырья'],
+      sol1:'Дублирующий поставщик на критичные позиции — 2 недели оформления',
+      sol2:'Контракт с штрафами и складом у поставщика — 3–6 месяцев',
+      cross:['Цех даёт заявки «на вчера», склад гоняет машины полупустыми','Увеличение страхового запаса заморозит ~1,5 млн ₽','Правило «только по заявке с подписью» режет мелкие срочные','Метрика «закрыто заявок» стимулирует закупать с запасом — растут вложения']},
+    logi:{curator:'Е. Панова',pf:88,
+      m:[['Отгрузка в срок, %',97,89],['Стоимость рейса, ₽',8200,9100]],
+      hyp:'Машины ждут комплектации на складе; маршруты собираются вручную.',
+      q:'Внедрять ли диспетчерскую очередь отгрузок от готовности заказа?',
+      prob:['Простой машин на складе до 4 часов, 6 дней в неделю','Ручная сборка маршрутов'],
+      sol1:'Очередь отгрузок по факту комплектации — 2 недели, без бюджета',
+      sol2:'Диспетчерская система — 3–6 месяцев',
+      cross:['Производство закрывает заказы после 16:00 — рейсы уходят пустыми','Новые интервалы доставки для клиентов потребуют ночной отгрузки','Штрафы водителей за простой конфликтуют с очередью склада','Метрика «отгрузка в срок» страдает от готовности продукции, не от логистики']},
+    fin:{curator:'О. Третьяк',pf:95,
+      m:[['Операционные затраты, млн ₽/мес',4.2,4.4],['DSO, дней',38,45]],
+      hyp:'Растут дебиторка и запасы; кассовые разрывы в конце квартала.',
+      q:'Вводить ли лимиты оплаты по срокам поставки вместо ручных согласований?',
+      prob:['DSO вырос с 38 до 45 дней за полгода','Дебиторка и запасы съедают оборотку'],
+      sol1:'Лимиты оплаты вместо ручных согласований — 2 недели',
+      sol2:'Факторинг/овердрафт под контракты — 3–6 месяцев',
+      cross:['Согласования занимают до 2 недель — срываем сроки смежникам','Автоматизация платежей требует чистой первички от всех отделов','Правило «два подписанта свыше 500 тыс.» тормозит срочные закупки','Метрика «затраты» режет профилактику цеха — растёт брак']}
+  };
+  return LINKS.map(l=>{
+    const d=defs[l.id];
+    return{id:'demo-cur-'+l.id,ts:'2026-11-20T10:00:00.000Z',dept:l.name,curator:d.curator,
+      ext:[],metrics:d.m.map((mm,i)=>({name:mm[0],plan:mm[1],fact:mm[2],
+        trend:i===0?'↓ падает':'↑ растёт',status:l.id==='prod'||l.id==='plan'?'Нужно решение на СС':'Закрывается внутри отдела',
+        hypothesis:d.hyp,question:d.q})),
+      problems:[{desc:d.prob[0],level:l.id==='prod'?'На всю систему':(l.id==='plan'?'На смежные звенья':'Локально (по отделу)'),
+        causes:d.prob[1],adjacent:'',sol1:d.sol1,sol2:d.sol2,compare:'Эксплуатация снимает остроту сразу; расширение решает причину, но требует бюджета и времени.'}],
+      growth:[],cross:d.cross.map(a=>({answer:a}))};
+  });
+}
+const DEMO_CUR=buildDemoCur();
+
+/* ── Хранилище ── */
+const store={
+  load(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{subs:[]}}catch(e){return{subs:[]}}},
+  save(d){localStorage.setItem(LS_KEY,JSON.stringify(d))}
+};
+
+/* ── Скоринг: обратные вопросы переворачиваем, композит ×10 → 0–100 ── */
+const eff=(v,i)=>REV.includes(i)?11-v:v;
+function linkComposite(ans){ /* ans = {skipped, scores[6]} → 0–100 или null */
+  if(!ans||ans.skipped)return null;
+  const vals=ans.scores.map((v,i)=>v==null?null:eff(v,i)).filter(v=>v!=null);
+  if(!vals.length)return null;
+  return vals.reduce((a,b)=>a+b,0)/vals.length*10;
+}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const std=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);};
+const fmt=(v,d=0)=>v==null?'—':v.toFixed(d);
+const statusOf=m=>m==null?null:m<45?['ОГРАНИЧЕНИЕ','t-crit']:m<65?['НАБЛЮДЕНИЕ','t-watch']:['В НОРМЕ','t-ok'];
+const colorOf=m=>m==null?'var(--faint)':m<45?'var(--red)':m<65?'var(--amber)':'var(--mint)';
+
+/* ── Мини-утилиты DOM ── */
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const scaleLabels=(l,r)=>{const d=el('div','scale-labels');d.innerHTML='<span>'+l+'</span><span>'+r+'</span>';return d;};
+</script>
+<script>
+'use strict';
+/* ═══════════ АНКЕТА ═══════════ */
+const state={hypLink:null,hypType:null,hypDir:null,links:{},ach:[],mis:[],grat:[],
+  period:{score:null},resource:[null,null,null,null]};
+LINKS.forEach(l=>{state.links[l.id]={skipped:false,scores:[null,null,null,null,null,null]};});
+
+/* Одноразовый выбор из чипов */
+function chips(containerId, items, onPick){
+  const box=document.getElementById(containerId);
+  items.forEach(it=>{
+    const val=Array.isArray(it)?it[0]:it, label=Array.isArray(it)?it[1]:it;
+    const b=el('button','chip',esc(label));b.type='button';
+    b.onclick=()=>{const was=b.classList.contains('on');
+      [...box.children].forEach(c=>c.classList.remove('on'));
+      if(!was)b.classList.add('on');
+      onPick(was?null:val);};
+    box.appendChild(b);
+  });
+}
+chips('hyp-chips',LINKS.map(l=>[l.id,l.name]),v=>{state.hypLink=v;checkStep0();});
+chips('hyp-type',Object.entries(TYPES),v=>{state.hypType=v;});
+chips('hyp-dir',DIRS,v=>{state.hypDir=v;});
+const hypText=document.getElementById('hyp-text');
+hypText.addEventListener('input',checkStep0);
+function checkStep0(){
+  const ok=state.hypLink&&hypText.value.trim().length>0;
+  if(curStep===0)document.getElementById('btn-next').disabled=!ok;
+  document.getElementById('nav-hint').style.opacity=ok?'.35':'1';
+}
+
+/* Шаг 2: звенья × 6 вопросов */
+const linkBlocks=document.getElementById('link-blocks');
+LINKS.forEach(l=>{
+  const card=el('div','linkcard');
+  const head=el('div','linkhead');
+  head.appendChild(el('span','linkname',esc(l.name)));
+  const skipLab=el('label','skip');
+  const skipIn=document.createElement('input');skipIn.type='checkbox';
+  skipLab.appendChild(skipIn);skipLab.appendChild(document.createTextNode('не могу оценить'));
+  head.appendChild(skipLab);card.appendChild(head);
+  const rows=[];
+  Q.forEach((q,qi)=>{
+    const row=el('div','qrow');
+    row.appendChild(el('div','qlabel',esc(q)+(REV.includes(qi)?' *':'')));
+    const sc=el('div','scale');
+    for(let v=1;v<=10;v++){
+      const b=el('button','scale',String(v));b.type='button';b.textContent=v;
+      b.onclick=()=>{
+        state.links[l.id].scores[qi]=v;
+        [...sc.children].forEach(c=>c.classList.toggle('on',+c.textContent===v));
+      };
+      sc.appendChild(b);
+    }
+    row.appendChild(sc);
+    row.appendChild(scaleLabels('1 — совсем не согласен','10 — полностью согласен'));
+    card.appendChild(row);rows.push(row);
+  });
+  skipIn.onchange=()=>{
+    state.links[l.id].skipped=skipIn.checked;
+    rows.forEach(r=>r.querySelector('.scale').classList.toggle('off',skipIn.checked));
+  };
+  linkBlocks.appendChild(card);
+});
+
+/* Повторяющиеся строки (достижения, ошибки, благодарности) */
+function rowFactory(listId, arr, fields, addBtnId, startRows){
+  const listEl=document.getElementById(listId);
+  function add(){
+    const item={};fields.forEach(f=>item[f.k]='');arr.push(item);
+    const row=el('div','rowitem');
+    const rm=el('button','rm','✕');rm.type='button';rm.title='Удалить';
+    rm.onclick=()=>{const i=arr.indexOf(item);if(i>-1)arr.splice(i,1);row.remove();};
+    row.appendChild(rm);
+    fields.forEach((f,fi)=>{
+      let inp;
+      if(f.type==='select'){
+        inp=document.createElement('select');
+        inp.innerHTML='<option value="">'+esc(f.ph)+'</option>'+f.options.map(o=>`<option>${esc(o)}</option>`).join('');
+        inp.onchange=()=>item[f.k]=inp.value;
+      }else{
+        inp=document.createElement('textarea');inp.rows=f.rows||1;inp.placeholder=f.ph;
+        inp.addEventListener('input',()=>item[f.k]=inp.value);
+      }
+      if(fi>0)inp.style.marginTop='6px';
+      if(fi===0)inp.style.width='calc(100% - 24px)';
+      row.appendChild(inp);
+    });
+    listEl.appendChild(row);
+  }
+  document.getElementById(addBtnId).onclick=add;
+  for(let i=0;i<(startRows||1);i++)add();
+}
+rowFactory('ach-list',state.ach,[
+  {k:'what',ph:'Что конкретно сделали / где прорыв?',rows:1},
+  {k:'result',ph:'Измеримый результат (в цифрах/фактах)',rows:1}],'ach-add',1);
+rowFactory('mis-list',state.mis,[
+  {k:'what',ph:'В чём ошиблись / что не сработало?',rows:1},
+  {k:'lesson',ph:'Управленческий вывод на будущее',rows:1}],'mis-add',1);
+rowFactory('grat-list',state.grat,[
+  {k:'to',type:'select',ph:'Кому…',options:NAMES},
+  {k:'what',ph:'За что конкретно?',rows:1},
+  {k:'why',ph:'Благодаря чему это стало возможно (условие успеха)?',rows:1}],'grat-add',1);
+
+/* Шаг 5: оценка периода */
+const perScale=document.getElementById('period-scale');
+for(let v=1;v<=10;v++){
+  const b=el('button','scale',String(v));b.type='button';b.textContent=v;
+  b.onclick=()=>{state.period.score=v;[...perScale.children].forEach(c=>c.classList.toggle('on',+c.textContent===v));};
+  perScale.appendChild(b);
+}
+document.getElementById('period-labels').appendChild(scaleLabels('1 — провальный','10 — отличный'));
+
+/* Шаг 6: настрой */
+const resRows=document.getElementById('resource-rows');
+RESOURCE.forEach((r,ri)=>{
+  const row=el('div','qrow');
+  row.appendChild(el('div','qlabel',esc(r)));
+  const sc=el('div','scale');
+  for(let v=1;v<=10;v++){
+    const b=el('button','scale',String(v));b.type='button';b.textContent=v;
+    b.onclick=()=>{state.resource[ri]=v;[...sc.children].forEach(c=>c.classList.toggle('on',+c.textContent===v));};
+    sc.appendChild(b);
+  }
+  row.appendChild(sc);
+  row.appendChild(scaleLabels('1 — низкий','10 — высокий'));
+  resRows.appendChild(row);
+});
+
+/* ── Мастер шагов ── */
+const STEP_NAMES=['УЗКОЕ МЕСТО','ОЦЕНКА ЗВЕНЬЕВ','РЕТРОСПЕКТИВА','БЛАГОДАРНОСТИ','ОЦЕНКА ПЕРИОДА','НАСТРОЙ','ОЖИДАНИЯ'];
+const steps=[...document.querySelectorAll('#view-form .step')];
+let curStep=0;
+const btnBack=document.getElementById('btn-back'),btnNext=document.getElementById('btn-next');
 function showStep(n){
-  curStep=n;
-  steps.forEach(s=>{s.hidden=(+s.dataset.step!==n)});
-  $('#btn-prev').disabled=(n===1);
-  $('#btn-next').textContent=(n===steps.length)?'Отправить анкету':'Далее →';
-  const done=$('#done');done.hidden=true;
-  const box=$('#consent-box');
-  const last=(n===steps.length);
-  box.style.display=last?'block':'none';
-  if(!last)$('#consent-warn').classList.remove('on');
-  $('#btn-next').disabled=last?!$('#consent-check').checked:false;
-  $('#step-hint').textContent='Шаг '+n+' из '+steps.length+(last?' · перед отправкой отметьте согласие на обработку персональных данных':'');
+  curStep=Math.max(0,Math.min(steps.length-1,n));
+  steps.forEach(s=>s.classList.toggle('on',+s.dataset.step===curStep));
+  document.getElementById('step-name').textContent=STEP_NAMES[curStep];
+  document.getElementById('step-num').textContent='ШАГ '+(curStep+1)+' ИЗ '+steps.length;
+  document.getElementById('prog-i').style.width=((curStep+1)/steps.length*100)+'%';
+  btnBack.style.visibility=curStep===0?'hidden':'visible';
+  btnNext.textContent=curStep===steps.length-1?'ОТПРАВИТЬ АНКЕТУ':'ДАЛЕЕ →';
+  document.getElementById('nav-hint').style.visibility=curStep===0?'visible':'hidden';
+  checkStep0();
+  /* последний шаг: отправка возможна только с согласием на обработку ПДн */
+  if(curStep===steps.length-1)btnNext.disabled=!consentCheck.checked;
+  else if(curStep!==0)btnNext.disabled=false;
   window.scrollTo(0,0);
 }
-$('#btn-prev').addEventListener('click',()=>showStep(Math.max(1,curStep-1)));
-$('#btn-next').addEventListener('click',()=>{
-  if(curStep<steps.length){showStep(curStep+1);return}
-  submitAnketa();
-});
-$('#consent-check').addEventListener('change',()=>{
-  $('#consent-warn').classList.remove('on');
-  if(curStep===steps.length)$('#btn-next').disabled=!$('#consent-check').checked;
-});
+/* согласие на обработку ПДн (обязательное для отправки) */
+const consentCheck=document.getElementById('consent-check');
+consentCheck.onchange=()=>{
+  document.getElementById('consent-box').classList.remove('warn');
+  if(curStep===steps.length-1)btnNext.disabled=!consentCheck.checked;
+};
+btnBack.onclick=()=>showStep(curStep-1);
+btnNext.onclick=()=>{curStep===steps.length-1?submitAnketa():showStep(curStep+1);};
 
-/* ===== Сбор и сохранение анкеты ===== */
-function val(id){const e=document.getElementById(id);return e?e.value.trim():''}
-function submitAnkета(){
-  if(!$('#consent-check').checked){
-    $('#consent-warn').classList.add('on');
-    $('#consent-box').scrollIntoView({behavior:'smooth',block:'center'});
+/* Отправка */
+const gv=id=>document.getElementById(id).value.trim();
+const gnum=id=>{const v=document.getElementById(id).value;return v===''?null:Math.max(0,Math.min(100,+v));};
+function submitAnketa(){
+  if(!consentCheck.checked){ /* двойная защита: кнопка заблокирована, но проверяем и здесь */
+    const box=document.getElementById('consent-box');
+    box.classList.add('warn');
+    box.scrollIntoView({behavior:'smooth',block:'center'});
+    consentCheck.focus();
     return;
   }
-  const ank={
-    id:'a'+Date.now(),
-    savedAt:new Date().toISOString(),
+  const d=store.load();
+  const sub={
+    id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    ts:new Date().toISOString(),
     consent:{given:true,at:new Date().toISOString()},
-    who:{fio:val('f-fio'),role:val('f-role'),company:val('f-company')},
-    step1:{domain:val('f-domain'),teamSize:val('f-teamsize'),stage:val('f-stage'),horizon:val('f-horizon'),about:val('f-about')},
-    step2:{
-      achievements:$$('.ach-what').map((w,i)=>({what:w.value.trim(),result:($$('.ach-res')[i]||{}).value||''})).filter(a=>a.what),
-      revenue:+val('f-rev')||0,
-      dynamics:val('f-dyn'),
-      market:$$('input[name=market]:checked').map(i=>i.value),
-      clients:val('f-clients'),joy:val('f-joy'),pain:val('f-pain')
-    },
-    step3:{
-      goal:val('f-goal'),
-      limits:$$('.lim-what').map((w,i)=>({what:w.value.trim(),result:($$('.lim-res')[i]||{}).value||''})).filter(l=>l.what),
-      blocker:val('f-blocker'),remove:val('f-remove'),
-      ready:($('input[name=ready]:checked')||{}).value||''
-    },
-    step4:{vision:val('f-vision'),optimistic:val('f-opt'),pessimistic:val('f-pes'),drivers:val('f-drivers'),threats:val('f-threats')},
-    step5:{
-      priorities:$$('#f-prior input:checked').map(i=>i.value),
-      notDo:val('f-notdo'),
-      mainFocus:($('input[name=main]:checked')||{}).value||'',
-      kpi:val('f-kpi'),
-      mood:($('input[name=mood]:checked')||{}).value||''
-    }
+    hyp:{link:state.hypLink,type:state.hypType,direction:state.hypDir,text:hypText.value.trim()},
+    links:JSON.parse(JSON.stringify(state.links)),
+    retro:{achievements:state.ach.filter(r=>r.what.trim()||r.result.trim()),
+           mistakes:state.mis.filter(r=>r.what.trim()||r.lesson.trim()),
+           worry:gv('r-worry')},
+    grat:state.grat.filter(g=>g.to||g.what.trim()||g.why.trim()),
+    period:{score:state.period.score,
+            reasons:['pr-1','pr-2','pr-3'].map(gv).filter(Boolean)},
+    resource:state.resource.slice(),
+    pct:{fun:gnum('pct-fun'),capFact:gnum('pct-capf'),capPlan:gnum('pct-capp')},
+    expect:{best:gv('expect-best'),fear:gv('expect-fear')}
   };
-  const all=loadAll();all.push(ank);saveAll(all);
-  $$('.step').forEach(s=>s.hidden=true);
-  $('#consent-box').style.display='none';
-  $('#btn-prev').disabled=true;$('#btn-next').disabled=true;
-  $('#step-hint').textContent='';
-  $('#done').hidden=false;
-  $('#done').scrollIntoView({behavior:'smooth',block:'center'});
+  d.subs.push(sub);store.save(d);
+  const main=document.getElementById('view-form');
+  main.innerHTML='';
+  const s=el('div','panel success');
+  s.innerHTML='<div class="okcircle">✓</div><h1>Спасибо, анкета принята!</h1>'+
+    '<p class="lead" style="margin-top:8px">Ваши ответы сохранены. Нажмите «Посмотреть дашборд» — увидите, во что превращаются ответы участников: пока показываем их на примере демо-компании, ваши оценки уже учтены. А файл со своими ответами скачайте и передайте модератору — он добавит их в общую сводку.</p>';
+  const act=el('div','actions mt16');act.style.justifyContent='center';
+  const dash=el('button','btn btn-p','ПОСМОТРЕТЬ ДАШБОРД');dash.style.width='auto';
+  dash.onclick=()=>location.hash='#/svodka';
+  const dl=el('button','btn btn-o','СКАЧАТЬ МОИ ОТВЕТЫ (JSON)');
+  dl.onclick=()=>download(sub,'strat-anketa-'+sub.id+'.json','application/json');
+  const again=el('button','btn btn-o','ЗАПОЛНИТЬ ЕЩЁ РАЗ');
+  again.onclick=()=>location.reload();
+  act.appendChild(dash);act.appendChild(dl);act.appendChild(again);
+  s.appendChild(act);main.appendChild(s);
+  window.scrollTo(0,0);
+}
+function download(obj,fname,type){
+  const blob=obj instanceof Blob?obj:new Blob([JSON.stringify(obj,null,2)],{type:type||'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+</script>
+
+<script>
+'use strict';
+/* ═══════════ КУРАТОРСКАЯ ФОРМА «СОСТОЯНИЕ ОТДЕЛА» (лист 4 Excel 4.0) ═══════════ */
+const CUR_LS='strat_curator_v1';
+const EXT_Q=[
+  'Как изменились поведение, запросы или критерии выбора у клиентов?',
+  'Что конкуренты делают сильнее нас, а в чём наше ключевое преимущество?',
+  'Где мы теряем сделки/клиентов или недозарабатываем в воронке/продукте?'
+];
+const CROSS_Q=[
+  'Что смежные отделы делают (или не делают), из-за чего страдают ваши ключевые метрики? (факт + цифра, напр.: «брак 15% на входе при обещанном сроке 3 дня»)',
+  'Какие из ваших планируемых инициатив (блок 04 выше) могут ухудшить работу других отделов или создать им новое ограничение?',
+  'Какие внутренние правила, регламенты, KPI или договорённости мешают вашему отделу сильнее, чем нехватка ресурсов? (ограничения-правила по ТОС)',
+  'Ваша главная метрика (блок 02): как она влияет на систему в целом — на скорость генерации денег компанией (проход), на запасы/зависшие деньги или на операционные затраты? Если метрика улучшает отдел, но не систему — так и напишите.'
+];
+const TRENDS=['↓ падает','→ стабильно','↑ растёт'];
+const GAP_STATUS=['Закрывается внутри отдела','Нужны смежники','Нужно решение на СС'];
+const IMPACT_LEVEL=['Локально (по отделу)','На смежные звенья','На всю систему'];
+
+const curStore={
+  load(){try{return JSON.parse(localStorage.getItem(CUR_LS))||{forms:[]}}catch(e){return{forms:[]}}},
+  save(d){localStorage.setItem(CUR_LS,JSON.stringify(d))}
+};
+const cur={editingId:null,dept:'',person:'',
+  ext:EXT_Q.map(()=>({facts:'',risk:''})),
+  metrics:[],problems:[],growth:[],
+  cross:CROSS_Q.map(()=>({answer:''}))};
+
+/* даталист отделов из звеньев анкеты */
+document.getElementById('dept-list').innerHTML=LINKS.map(l=>'<option value="'+esc(l.name)+'">').join('');
+const curDept=document.getElementById('cur-dept'),curPerson=document.getElementById('cur-person');
+curDept.addEventListener('input',()=>cur.dept=curDept.value);
+curPerson.addEventListener('input',()=>cur.person=curPerson.value);
+
+/* универсальный рендер поля внутри mrow */
+function curField(item,f){
+  let inp;
+  if(f.type==='select'){
+    inp=document.createElement('select');
+    inp.innerHTML='<option value="">'+esc(f.ph)+'</option>'+f.options.map(o=>'<option>'+esc(o)+'</option>').join('');
+    inp.value=item[f.k]||'';inp.onchange=()=>{item[f.k]=inp.value;};
+  }else if(f.type==='number'){
+    inp=document.createElement('input');inp.type='number';inp.step='any';inp.placeholder=f.ph;
+    inp.value=item[f.k]==null?'':item[f.k];inp.oninput=()=>{item[f.k]=inp.value===''?null:+inp.value;if(f.onnum)f.onnum();};
+  }else{
+    inp=document.createElement('textarea');inp.rows=f.rows||1;inp.placeholder=f.ph||'';
+    inp.value=item[f.k]||'';inp.addEventListener('input',()=>item[f.k]=inp.value);
+  }
+  return inp;
+}
+function curRow(listEl,arr,fields,onRemove){
+  const item={};fields.forEach(f=>item[f.k]=f.type==='select'?'':'');
+  arr.push(item);
+  const row=el('div','mrow');
+  const rm=el('button','rm','✕');rm.type='button';rm.title='Удалить';
+  rm.onclick=()=>{const i=arr.indexOf(item);if(i>-1)arr.splice(i,1);row.remove();if(onRemove)onRemove();};
+  row.appendChild(rm);
+  fields.forEach(f=>row.appendChild(curField(item,f)));
+  listEl.appendChild(row);
+  return{item,row};
 }
 
-/* ===== Выгрузка анкеты ===== */
-function exportJSON(){
-  const all=loadAll();if(!all.length)return;
-  const last=all[all.length-1];
-  const blob=new Blob([JSON.stringify(last,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='stratsessiya-anketa-'+(last.who.fio||'anon').replace(/\s+/g,'_')+'.json';
-  a.click();URL.revokeObjectURL(a.href);
-}
+/* Блок 01: внешний контур — фиксированные вопросы */
+const extList=document.getElementById('ext-list');
+EXT_Q.forEach((q,i)=>{
+  const row=el('div','mrow');
+  row.appendChild(el('div','fixedq',esc(q)));
+  const f1=curField(cur.ext[i],{k:'facts',ph:'Факты и наблюдения отдела',rows:2});
+  const f2=curField(cur.ext[i],{k:'risk',ph:'Риск / возможность для обсуждения на СС',rows:1});
+  row.appendChild(f1);row.appendChild(f2);
+  extList.appendChild(row);
+});
 
-/* ===== Демо-данные ===== */
-function buildDemo(i){
-  const roles=['Генеральный директор','Коммерческий директор','Операционный директор','Руководитель продаж','Финансовый директор','HR-директор','Руководитель производства','Маркетинг-директор'];
-  const comps=['ООО «Вектор»','ООО «Север»','ИП Ким А.В.','ООО «Гранит»','ООО «Меридиан»','АО «Ритм»','ООО «Тополь»','ООО «Заря»'];
-  const stages=['Рост','Зрелость','Рост','Поворот / трансформация','Зрелость','Рост','Кризис / спад','Зрелость'];
-  const dyn=['Растёт до 20%','Растёт &gt;20%','Стагнация ±10%','Растёт &gt;20%','Растёт до 20%','Стагнация ±10%','Падает','Растёт до 20%'];
-  const goals=['Выйти на оборот 300 млн ₽ с маржой 15%','Удвоить долю рынка за 3 года','Запустить 2 новых продукта','Снизить себестоимость на 20%','Открыть 3 филиала','Выстроить системную команду топов','Выход в e-commerce','Стабилизировать операционные процессы'];
-  const lims=[
-    ['Кадры','Не хватает квалифицированных специалистов, текучка 30%'],
-    ['Процессы','Нет регламентов, каждый делает «по-своему»'],
-    ['Маркетинг','Зависимость от одного канала привлечения'],
-    ['Финансы','Долгий цикл оплаты, кассовые разрывы'],
-    ['Продукт','Устаревший продукт, конкуренты догоняют'],
-    ['Команда','Не хватает лидеров среднего звена']
-  ];
-  const ach=[['Выход в новый регион','Открыли филиал, +25% выручки'],['Запуск продукта','Новая линейка дала 15% продаж'],['Команда','Собрали ядро из 8 ключевых людей'],['Автоматизация','Внедрили CRM, минус 20 часов рутины'],['Ключевой клиент','Контракт на 40 млн ₽'],['Сертификация','Получили отраслевой сертификат качества']];
-  return {
-    id:'demo'+i,savedAt:new Date(Date.now()-i*86400000).toISOString(),
-    consent:{given:true,at:new Date(Date.now()-i*86400000).toISOString()},
-    who:{fio:['Иванова А.С.','Петров Д.М.','Сидорова Е.К.','Козлов И.Н.','Морозова О.В.','Волков П.А.','Орлова Т.С.','Захаров М.И.'][i],role:roles[i],company:comps[i]},
-    step1:{domain:['IT','Производство','Услуги','Оптовая торговля','Производство','IT','Производство','Услуги'][i],teamSize:[12,45,8,20,120,25,60,15][i],stage:stages[i],horizon:'3 года',about:'Тестовая компания для демонстрации сводки'},
-    step2:{
-      retro:{achievements:[{what:ach[i%6][0],result:ach[i%6][1]},{what:ach[(i+3)%6][0],result:ach[(i+3)%6][1]}],
-      revenue:[80,250,40,120,900,150,480,95][i]*1000000,dynamics:dyn[i],
-      market:[['региональный'],['федеральный'],['локальный','региональный'],['региональный'],['федеральный','экспорт'],['региональный'],['федеральный'],['локальный']][i],
-      clients:'Ключевые сегменты B2B',joy:'Растущий спрос и сильное ядро команды',pain:'Нехватка людей и непрозрачные процессы'
-    },
-    step3:{goal:goals[i],limits:[{what:lims[i%6][0],result:lims[i%6][1]},{what:lims[(i+2)%6][0],result:lims[(i+2)%6][1]},{what:lims[(i+4)%6][0],result:lims[(i+4)%6][1]}],blocker:'Кадры и мотивация',remove:'Кассовые разрывы',ready:['готовы','нейтральны','ждут перемен','готовы','сопротивляются','нейтральны','ждут перемен','готовы'][i]},
-    step4:{vision:'Устойчивый бизнес с сильной командой и предсказуемой прибылью',optimistic:'Лидерство в регионе, узнаваемый бренд',pessimistic:'Потеря доли рынка и уход ключевых людей',drivers:'Продукт, каналы продаж, команда',threats:'Конкуренты, регуляторика, кадры'},
-    step5:{priorities:[['продукт','продажи','команда'],['продажи','маркетинг','финансы'],['операционка','команда','продукт'],['продажи','команда','технологии'],['финансы','операционка','команда'],['маркетинг','продукт','продажи'],['операционка','технологии','команда'],['продажи','маркетинг','партнёрства']][i],notDo:'Не лезть в смежные сегменты без подготовки',mainFocus:['прибыль','масштаб','стабильность','масштаб','команда','прибыль','стабильность','миссия'][i],kpi:'EBITDA-маржа 15%',mood:['🙂','🔥','😐','🙂','😬','🙂','🔥','😐'][i]}
+/* Блок 02: метрики с авторасчётом разрыва */
+const metList=document.getElementById('met-list'),metAdd=document.getElementById('met-add');
+function metRecalc(item,row){
+  const p=item.plan,f=item.fact;
+  const gap=(p!=null&&f!=null)?f-p:null;
+  const pct=(p!=null&&f!=null&&p!==0)?f/p*100:(p===0&&f!=null&&f===0?100:null);
+  const gEl=row.querySelector('.gapcalc');
+  const gc=v=>v==null?'—':(v>0?'var(--red)':v<0?'var(--mint)':'var(--dim)');
+  gEl.innerHTML='Разрыв (Факт − План): <b style="color:'+gc(gap)+'">'+(gap==null?'—':(gap>0?'+':'')+gap)+'</b>'+
+    '&nbsp;&nbsp;·&nbsp;&nbsp;% плана: <b style="color:'+gc(gap==null?null:-gap)+'">'+(pct==null?'—':pct.toFixed(0)+'%')+'</b>';
+}
+function addMetric(prefill){
+  if(cur.metrics.length>=5){metAdd.disabled=true;return;}
+  const {item,row}=curRow(metList,cur.metrics,[
+    {k:'name',ph:'Метрика (ед. изм.), напр.: «Отгрузка, шт/мес»',rows:1},
+    {k:'plan',type:'number',ph:'План / Цель'},
+    {k:'fact',type:'number',ph:'Факт'},
+    {k:'trend',type:'select',ph:'Тренд за 6 мес…',options:TRENDS},
+    {k:'status',type:'select',ph:'Статус разрыва…',options:GAP_STATUS},
+    {k:'hypothesis',ph:'Гипотеза причины разрыва (версия отдела)',rows:1},
+    {k:'question',ph:'Вопрос / развилка для СС',rows:1}
+  ],()=>{metAdd.disabled=cur.metrics.length>=5;});
+  /* поля план/факт в одну строку + блок авторасчёта */
+  const g=el('div','gapcalc','Разрыв (Факт − План): <b>—</b>&nbsp;&nbsp;·&nbsp;&nbsp;% плана: <b>—</b>');
+  const nameInp=row.children[1],planInp=row.children[2],factInp=row.children[3];
+  const wrap=el('div');wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;';
+  wrap.appendChild(planInp);wrap.appendChild(factInp);
+  row.insertBefore(g,row.children[2]?row.children[2]:null);
+  row.insertBefore(wrap,g);
+  nameInp.style.width='calc(100% - 24px)';
+  const rec=()=>metRecalc(item,row);
+  planInp.oninput=()=>{item.plan=planInp.value===''?null:+planInp.value;rec();};
+  factInp.oninput=()=>{item.fact=factInp.value===''?null:+factInp.value;rec();};
+  if(prefill){Object.assign(item,prefill);
+    nameInp.value=item.name||'';planInp.value=item.plan==null?'':item.plan;factInp.value=item.fact==null?'':item.fact;
+    [...row.querySelectorAll('select')].forEach((s,si)=>{s.value=(si===0?item.trend:item.status)||'';});
+    row.querySelectorAll('textarea').forEach((t,ti)=>{t.value=ti===0?(item.hypothesis||''):(item.question||'');});
+    rec();}
+}
+metAdd.onclick=()=>{addMetric();metAdd.disabled=cur.metrics.length>=5;};
+
+/* Блок 03: проблемы */
+const probList=document.getElementById('prob-list'),probAdd=document.getElementById('prob-add');
+function addProblem(prefill){
+  if(cur.problems.length>=5){probAdd.disabled=true;return;}
+  const {item,row}=curRow(probList,cur.problems,[
+    {k:'desc',ph:'Проблема и цена влияния (₽, % или часы). Стандарт: ФАКТ + измерение + период. Эталон: «Брак 15% на входе при обещанном сроке 3 дня, второй квартал подряд»',rows:2},
+    {k:'level',type:'select',ph:'Уровень влияния…',options:IMPACT_LEVEL},
+    {k:'causes',ph:'Прогноз причин (версия отдела)',rows:1},
+    {k:'adjacent',ph:'Возможные смежные причины и риски',rows:1},
+    {k:'sol1',ph:'Вариант решения 1 — эксплуатация/подчинение: без бюджета, до 2 недель',rows:2},
+    {k:'sol2',ph:'Вариант решения 2 — расширение: ресурсный проект, 3–6 месяцев',rows:2},
+    {k:'compare',ph:'Сравнение вариантов',rows:1}
+  ],()=>{probAdd.disabled=cur.problems.length>=5;});
+  row.querySelector('textarea').style.width='calc(100% - 24px)';
+  if(prefill){Object.assign(item,prefill);
+    const tas=[item.desc,item.causes,item.adjacent,item.sol1,item.sol2,item.compare];
+    row.querySelectorAll('textarea').forEach((t,ti)=>t.value=tas[ti]||'');
+    row.querySelector('select').value=item.level||'';}
+}
+probAdd.onclick=()=>{addProblem();probAdd.disabled=cur.problems.length>=5;};
+
+/* Блок 04: инициативы */
+const growList=document.getElementById('grow-list'),growAdd=document.getElementById('grow-add');
+function addGrowth(prefill){
+  if(cur.growth.length>=5){growAdd.disabled=true;return;}
+  const {item,row}=curRow(growList,cur.growth,[
+    {k:'initiative',ph:'Инициатива / точка роста',rows:1},
+    {k:'effect',ph:'Ожидаемый эффект на метрику (₽ / % / время)',rows:1},
+    {k:'resources',ph:'Необходимые ресурсы и риски',rows:1},
+    {k:'decision',ph:'Какое решение нужно принять на СС',rows:1},
+    {k:'direction',type:'select',ph:'Стратегическое направление…',options:DIRS.concat(['Другое'])},
+    {k:'barriers',ph:'Барьеры и запрос к компании (что помешает? что нужно от ГД/собственника/смежников?)',rows:2}
+  ],()=>{growAdd.disabled=cur.growth.length>=5;});
+  row.querySelector('textarea').style.width='calc(100% - 24px)';
+  if(prefill){Object.assign(item,prefill);
+    const tas=[item.initiative,item.effect,item.resources,item.decision,item.barriers];
+    row.querySelectorAll('textarea').forEach((t,ti)=>t.value=tas[ti]||'');
+    row.querySelector('select').value=item.direction||'';}
+}
+growAdd.onclick=()=>{addGrowth();growAdd.disabled=cur.growth.length>=5;};
+
+/* Блок 05: кросс-функциональный контур — фиксированные вопросы */
+const crossList=document.getElementById('cross-list');
+CROSS_Q.forEach((q,i)=>{
+  const row=el('div','mrow');
+  row.appendChild(el('div','fixedq',esc(q)));
+  row.appendChild(curField(cur.cross[i],{k:'answer',ph:'Факты и ответ отдела',rows:2}));
+  crossList.appendChild(row);
+});
+
+/* Сохранение */
+function curCollect(){
+  return{
+    id:cur.editingId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),
+    ts:new Date().toISOString(),
+    dept:cur.dept.trim(),curator:cur.person.trim(),
+    ext:cur.ext.map(e=>({facts:e.facts.trim(),risk:e.risk.trim()})),
+    metrics:cur.metrics.filter(m=>m.name.trim()||m.plan!=null||m.fact!=null)
+      .map(m=>({name:m.name.trim(),plan:m.plan,fact:m.fact,trend:m.trend||'',status:m.status||'',hypothesis:(m.hypothesis||'').trim(),question:(m.question||'').trim()})),
+    problems:cur.problems.filter(p=>p.desc.trim())
+      .map(p=>({desc:p.desc.trim(),level:p.level||'',causes:(p.causes||'').trim(),adjacent:(p.adjacent||'').trim(),sol1:(p.sol1||'').trim(),sol2:(p.sol2||'').trim(),compare:(p.compare||'').trim()})),
+    growth:cur.growth.filter(g=>g.initiative.trim())
+      .map(g=>({initiative:g.initiative.trim(),effect:(g.effect||'').trim(),resources:(g.resources||'').trim(),decision:(g.decision||'').trim(),direction:g.direction||'',barriers:(g.barriers||'').trim()})),
+    cross:cur.cross.map(c=>({answer:(c.answer||'').trim()}))
   };
 }
-function buildDemoSet(){const all=loadAll();for(let i=0;i<8;i++)all.push(buildDemo(i));saveAll(all);renderCurForms();const l=$('#adm-log');l.textContent='Сгенерировано 8 демо-анкет. Всего в хранилище: '+loadAll().length;}
-function fillDemo(){['f-fio','f-role','f-company','f-domain','f-teamsize','f-about'].forEach(id=>{const e=document.getElementById(id);if(!e)return;if(id==='f-fio')e.value='Иванова Анна Сергеевна';else if(id==='f-role')e.value='Руководитель отдела продаж';else if(id==='f-company')e.value='ООО «Ромашка»';else if(id==='f-domain')e.value='Оптовая торговля';else if(id==='f-teamsize')e.value='12';else e.value='Оптовая торговля упаковкой для B2B-клиентов. 12 лет на рынке.';});}
+document.getElementById('cur-save').onclick=()=>{
+  const st=document.getElementById('cur-status');
+  if(!cur.dept.trim()||!cur.person.trim()){st.textContent='Заполните обязательные поля: отдел и куратор.';st.style.color='var(--red)';return;}
+  const form=curCollect();
+  const d=curStore.load();
+  const i=d.forms.findIndex(f=>f.id===form.id);
+  if(i>-1){d.forms[i]=form;st.textContent='Форма «'+form.dept+'» обновлена ('+new Date(form.ts).toLocaleString('ru-RU')+').';}
+  else{d.forms.push(form);st.textContent='Форма «'+form.dept+'» сохранена. Не забудьте передать файл модератору кнопкой «Файл» ниже.';}
+  cur.editingId=form.id;
+  curStore.save(d);st.style.color='var(--mint)';
+  renderCurForms();
+};
 
-/* ===== Данные куратора ===== */
+/* Список сохранённых форм */
 function renderCurForms(){
-  const all=loadAll(),box=$('#cur-list');
-  $('#cur-count').textContent='В хранилище анкет: '+all.length;
-  if(!all.length){box.innerHTML='<p class="dim">Пока нет анкет. Импортируйте JSON-файлы на вкладке «Импорт» или сгенерируйте демо-набор.</p>';return}
-  box.innerHTML=all.map(a=>
-    '<div class="kcard"><b>'+esc(a.who.fio||'Без имени')+'</b> · '+esc(a.who.role||'')+' · '+esc(a.who.company||'')+
-    '<div class="dim">Сохранено: '+new Date(a.savedAt).toLocaleString('ru-RU')+' · ID: '+a.id+'</div>'+
-    '<div class="btnrow" style="margin-top:8px;justify-content:flex-start">'+
-    '<button class="btn ghost sm" onclick="viewAnketa(\''+a.id+'\')">Открыть</button>'+
-    '<button class="btn ghost sm" onclick="delAnketa(\''+a.id+'\')">Удалить</button></div></div>'
-  ).join('');
+  const host=document.getElementById('cur-forms');
+  const d=curStore.load();
+  if(!d.forms.length){host.innerHTML='<p class="note">Пока нет сохранённых форм.</p>';return;}
+  host.innerHTML='';
+  d.forms.slice().reverse().forEach(f=>{
+    const card=el('div','formcard');
+    const info=el('div');
+    info.innerHTML='<div class="dname">'+esc(f.dept)+' — '+esc(f.curator)+'</div>'+
+      '<div class="dmeta">'+new Date(f.ts).toLocaleString('ru-RU')+' · '+f.metrics.length+' метрик · '+f.problems.length+' проблем · '+f.growth.length+' инициатив</div>';
+    const acts=el('div','acts');
+    const bLoad=el('button','btn btn-o','В ФОРМУ');bLoad.onclick=()=>curLoadForm(f.id);
+    const bFile=el('button','btn btn-o','ФАЙЛ');bFile.onclick=()=>download({meta:{app:'stratsessiya-curator',version:'1',form:'Состояние отдела'},form:f},'strat-otdel-'+f.dept.replace(/\s+/g,'_')+'-'+f.id+'.json','application/json');
+    const bDel=el('button','btn btn-o','УД.');bDel.style.borderColor='#f8717155';bDel.style.color='var(--red)';
+    bDel.onclick=()=>{if(!confirm('Удалить форму «'+f.dept+'»?'))return;const dd=curStore.load();dd.forms=dd.forms.filter(x=>x.id!==f.id);curStore.save(dd);renderCurForms();};
+    acts.appendChild(bLoad);acts.appendChild(bFile);acts.appendChild(bDel);
+    card.appendChild(info);card.appendChild(acts);
+    host.appendChild(card);
+  });
 }
-function curTab(t){
-  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  $('#cur-imp').hidden=t!=='imp';$('#cur-ank').hidden=t!=='ank';$('#cur-adm').hidden=t!=='adm';
-  if(t==='ank')renderCurForms();
+function curLoadForm(id){
+  const f=curStore.load().forms.find(x=>x.id===id);if(!f)return;
+  cur.editingId=f.id;cur.dept=f.dept;cur.person=f.curator;
+  curDept.value=f.dept;curPerson.value=f.curator;
+  /* внешний контур */
+  (f.ext||[]).forEach((e,i)=>{if(cur.ext[i]){cur.ext[i].facts=e.facts||'';cur.ext[i].risk=e.risk||'';}});
+  extList.querySelectorAll('.mrow').forEach((r,i)=>{const tas=r.querySelectorAll('textarea');if(tas[0])tas[0].value=cur.ext[i].facts;if(tas[1])tas[1].value=cur.ext[i].risk;});
+  /* динамические блоки */
+  metList.innerHTML='';cur.metrics.length=0;metAdd.disabled=false;
+  (f.metrics||[]).forEach(m=>addMetric(m));
+  metAdd.disabled=cur.metrics.length>=5;
+  probList.innerHTML='';cur.problems.length=0;probAdd.disabled=false;
+  (f.problems||[]).forEach(p=>addProblem(p));
+  probAdd.disabled=cur.problems.length>=5;
+  growList.innerHTML='';cur.growth.length=0;growAdd.disabled=false;
+  (f.growth||[]).forEach(g=>addGrowth(g));
+  growAdd.disabled=cur.growth.length>=5;
+  /* кросс-контур */
+  (f.cross||[]).forEach((c,i)=>{if(cur.cross[i]){cur.cross[i].answer=c.answer||'';}});
+  crossList.querySelectorAll('.mrow').forEach((r,i)=>{const t=r.querySelector('textarea');if(t)t.value=cur.cross[i].answer;});
+  document.getElementById('cur-status').textContent='Загружена форма «'+f.dept+'» — редактируйте и сохраните.';
+  window.scrollTo(0,0);
 }
-function viewAnketa(id){
-  const a=loadAll().find(x=>x.id===id);if(!a)return;
-  const ov=document.createElement('div');ov.className='overlay';
-  ov.innerHTML='<div class="ovcard"><h3>Анкета: '+esc(a.who.fio)+'</h3><div class="mono">'+esc(JSON.stringify(a,null,2))+'</div>'+
-    '<div class="btnrow" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" onclick="this.closest(\'.overlay\').remove()">Закрыть</button></div></div>';
-  document.body.appendChild(ov);
-}
-function delAnketa(id){saveAll(loadAll().filter(a=>a.id!==id));renderCurForms();}
-function wipeAll(){if(!confirm('Удалить ВСЕ локально сохранённые анкеты?'))return;saveAll([]);renderCurForms();const l=$('#adm-log');l.textContent='Хранилище очищено.';}
-function backupAll(){const all=loadAll();if(!all.length)return;const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stratsessiya-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}
 
-/* ===== Импорт анкет (куратор и сводка) ===== */
-function importFiles(files,logEl,onDone){
-  let done=0,ok=0,bad=0;
-  const log=m=>{if(logEl)logEl.textContent=m};
-  if(!files.length){log('Файлы не выбраны.');return}
-  [...files].forEach(f=>{
-    const r=new FileReader();
-    r.onload=()=>{
+/* Экспорт / импорт / очистка */
+document.getElementById('cur-exp').onclick=()=>{
+  const d=curStore.load();
+  download({meta:{app:'stratsessiya-curator',version:'1',form:'Состояние отдела',exportedAt:new Date().toISOString()},forms:d.forms},
+    'stratsessiya-otdely-'+new Date().toISOString().slice(0,10)+'.json','application/json');
+};
+document.getElementById('cur-imp-btn').onclick=()=>document.getElementById('cur-imp-file').click();
+document.getElementById('cur-imp-file').addEventListener('change',e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  const d=curStore.load();const ids=new Set(d.forms.map(f=>f.id));
+  let added=0,done=0;
+  files.forEach(f=>{
+    const rd=new FileReader();
+    rd.onload=()=>{
       try{
-        const j=JSON.parse(r.result);
-        const arr=Array.isArray(j)?j:[j];
-        const clean=arr.filter(x=>x&&typeof x==='object'&&x.who);
-        const all=loadAll();
-        clean.forEach(c=>{c.id=c.id||('imp'+Date.now()+Math.random().toString(36).slice(2,7));all.push(c)});
-        saveAll(all);ok+=clean.length;bad+=arr.length-clean.length;
-      }catch(e){bad++}
+        const data=JSON.parse(rd.result);
+        const forms=Array.isArray(data)?data:(data.forms||(data.form?[data.form]:[]));
+        forms.forEach(x=>{if(x&&x.dept&&x.curator&&!ids.has(x.id)){d.forms.push(x);ids.add(x.id);added++;}});
+      }catch(err){alert('Не удалось импортировать '+f.name+': '+err.message);}
       if(++done===files.length){
-        log('Готово. Импортировано анкет: '+ok+(bad?' · пропущено файлов: '+bad:'')+'. Всего в хранилище: '+loadAll().length+'.');
-        if(onDone)onDone();
+        curStore.save(d);
+        document.getElementById('cur-imp-status').textContent='Импортировано форм: '+added+' (всего '+d.forms.length+')';
+        renderCurForms();
       }
     };
-    r.readAsText(f);
+    rd.readAsText(f);
   });
-}
-function bindDrop(zone,inputId,logEl,onDone){
-  const z=document.getElementById(zone),inp=document.getElementById(inputId);
-  if(!z||!inp)return;
-  z.addEventListener('click',()=>inp.click());
-  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});
-  z.addEventListener('dragleave',()=>z.classList.remove('over'));
-  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');importFiles(e.dataTransfer.files,logEl,onDone)});
-  inp.addEventListener('change',()=>importFiles(inp.files,logEl,onDone));
-}
-bindDrop('dz','file-in',document.getElementById('dz-count'),()=>{renderDash()});
-bindDrop('dz2','cur-file-in',document.getElementById('cur-imp-log'),()=>{renderCurForms()});
+  e.target.value='';
+});
+document.getElementById('cur-clear').onclick=()=>{
+  if(!confirm('Удалить ВСЕ формы отделов из этого браузера?'))return;
+  localStorage.removeItem(CUR_LS);renderCurForms();
+  document.getElementById('cur-imp-status').textContent='Формы очищены.';
+};
 
-/* ===== Сводка ===== */
-function freq(list){
-  const m={};list.forEach(x=>{const k=(x||'').trim();if(!k)return;m[k]=(m[k]||0)+1});
-  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
-}
-function pct(n,d){return d?Math.round(n/d*100)+'%':'0%'}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function clusterize(items){
-  const groups=[{name:'Кадры и команда',keys:['кадр','люд','команд','персонал','текуч','специалист','руководител','лидер','уход','найм','обуч','мотив','зарплат']},
-    {name:'Процессы и операционка',keys:['процесс','регламент','операцион','логистик','производств','качеств','стандарт','инфраструкт','поставк','сбыт','склад','оборуд']},
-    {name:'Маркетинг и продажи',keys:['продаж','маркет','клиент','заказ','канал','реклам','воронк','лид','конверс','рын','конкурен','продвиж','бренд']},
-    {name:'Финансы',keys:['деньг','финанс','касс','прибыл','марж','себестоим','оплат','долг','кредит','налог','бюджет','ценообраз','оборот','выручк','инвестиц']},
-    {name:'Продукт и технологии',keys:['продукт','технолог','разработк','it','айти','сайт','цифров','инновац','дизайн','функционал','автоматиз','crm','erp']}];
-  const res=groups.map(g=>({name:g.name,n:0,items:[]}));
-  const other={name:'Прочее',n:0,items:[]};
-  items.forEach(it=>{
-    const t=it.toLowerCase();let hit=null;
-    for(const g of groups){if(g.keys.some(k=>t.includes(k))){hit=g.name;break}}
-    const slot=hit?res.find(r=>r.name===hit):other;
-    slot.n++;slot.items.push(it);
+/* стартовые строки */
+for(let i=0;i<3;i++)addMetric();
+for(let i=0;i<2;i++)addProblem();
+addGrowth();
+renderCurForms();
+</script>
+<script>
+/* ═══════════ ДАШБОРД ═══════════ */
+function aggregate(subs){
+  const perLink=LINKS.map(l=>{
+    const comps=Q.map(()=>[]);
+    subs.forEach(s=>{
+      const blk=s.links&&s.links[l.id];
+      if(!blk||blk.skipped)return;
+      (blk.scores||[]).forEach((v,qi)=>{if(v!=null)comps[qi].push(eff(v,qi));});
+    });
+    const vals=comps.map(c=>mean(c)==null?null:mean(c)*10);
+    const rated=vals.filter(v=>v!=null);
+    const m=rated.length?mean(rated):null;
+    const allEff=[];comps.forEach(c=>allEff.push(...c));
+    const st=statusOf(m);
+    return{id:l.id,name:l.name,comps,vals,mean:m,sigma:std(allEff)/10,status:st?st[0]:'—',tagCls:st?st[1]:'t-ok'};
   });
-  res.push(other);
-  return res.filter(r=>r.n>0).sort((a,b)=>b.n-a.n);
+  const ranked=perLink.filter(l=>l.mean!=null).sort((a,b)=>a.mean-b.mean);
+  const weak=ranked.length?ranked[0]:null;
+
+  const hyps=subs.filter(s=>s.hyp&&(s.hyp.link||s.hyp.text)).map(s=>{
+    const linkObj=LINKS.find(l=>l.id===s.hyp.link);
+    return{link:linkObj?linkObj.name:'—',type:s.hyp.type||null,direction:s.hyp.direction||null,text:s.hyp.text||''};
+  });
+  const typeTally={};hyps.forEach(h=>{if(h.type)typeTally[h.type]=(typeTally[h.type]||0)+1;});
+  const perScores=subs.map(s=>s.period&&s.period.score).filter(v=>v!=null);
+  const reasons=subs.map(s=>s.period&&s.period.reasons).filter(r=>r&&r.some(x=>x));
+  const retro={ach:[],mis:[],worry:[]};
+  subs.forEach(s=>{
+    if(!s.retro)return;
+    (s.retro.achievements||[]).forEach(a=>{if(a.what)retro.ach.push(a);});
+    (s.retro.mistakes||[]).forEach(m2=>{if(m2.what)retro.mis.push(m2);});
+    if(s.retro.worry)retro.worry.push(s.retro.worry);
+  });
+  const grats=[];subs.forEach(s=>{(s.grat||[]).forEach(g=>{if(g.to)grats.push(g);});});
+  const expects={best:[],fear:[]};
+  subs.forEach(s=>{if(!s.expect)return;if(s.expect.best)expects.best.push(s.expect.best);if(s.expect.fear)expects.fear.push(s.expect.fear);});
+  const resource=RESOURCE.map((label,ri)=>{
+    const vs=subs.map(s=>s.resource?s.resource[ri]:null).filter(v=>v!=null);
+    return{label,mean:vs.length?mean(vs)*10:null,n:vs.length};
+  });
+  const pcts=[['fun','% задач в удовольствие'],['capFact','% времени на стратегию — факт'],['capPlan','% времени на стратегию — готовы']]
+    .map(([k,label])=>{const vs=subs.map(s=>s.pct?s.pct[k]:null).filter(v=>v!=null);
+      return{label,mean:vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,n:vs.length};});
+  return{n:subs.length,perLink,ranked,weak,hyps,typeTally,
+    perScoreMean:perScores.length?mean(perScores):null,reasons,retro,grats,expects,resource,pcts};
 }
+
+function barRow(label,val,extra){
+  const c=colorOf(val);
+  return '<div class="qrow" style="margin-bottom:8px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
+    '<span class="qlabel" style="margin:0">'+label+'</span>'+
+    '<span class="mono" style="font-size:11px;font-weight:800;color:'+c+'">'+fmt(val,0)+'</span></div>'+
+    '<div class="bar" style="margin-top:4px"><i style="width:'+(val==null?0:val.toFixed(0))+'%;background:'+c+'"></i></div>'+
+    (extra||'')+'</div>';
+}
+
+/* ── Табло звеньев + детализация причин ── */
+let selLinkId=null; /* звено, выбранное на табло */
+
+function spark(vals,color){ /* мини-график профиля звена */
+  const v=vals.filter(x=>x!=null);
+  if(v.length<2)return '<svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,12 60,12" fill="none" stroke="'+color+'" stroke-width="2" opacity=".35"/></svg>';
+  const mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1;
+  const pts=v.map((x,i)=>(i/(v.length-1)*60).toFixed(1)+','+(20-((x-mn)/rg)*16).toFixed(1)).join(' ');
+  return '<svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+function curFormFor(forms,name){
+  const n=String(name).trim().toLowerCase();
+  return forms.find(f=>f.dept&&String(f.dept).trim().toLowerCase()===n)||null;
+}
+
+function renderLinkDetail(a,formsCur){
+  const host=document.getElementById('link-detail');
+  const l=a.perLink.find(x=>x.id===selLinkId);
+  if(!l||l.mean==null){host.innerHTML='';return;}
+  const f=curFormFor(formsCur,l.name);
+  let h='<div class="panel">'+
+    '<div class="dhead"><div><div class="dname" style="font-size:16px">'+esc(l.name)+' — почему такой статус</div>'+
+    '<div class="dmeta">'+(f?'куратор: '+esc(f.curator)+' · ':'форма отдела не заполнена · ')+
+    'разброс мнений σ='+l.sigma.toFixed(1)+(l.sigma>=0.25?' — команда спорит':'')+'</div></div>'+
+    '<span class="tag '+l.tagCls+'">'+l.status+'</span></div>';
+
+  h+='<div class="detsec"><p class="minihead">Оценки по вопросам анкеты (0–100)</p>';
+  l.vals.forEach((v,qi)=>{h+=barRow(esc(Q[qi]),v);});
+  h+='</div>';
+
+  h+='<div class="detsec"><p class="minihead">Разрывы план–факт · форма «Состояние отдела»</p>';
+  if(f&&f.metrics&&f.metrics.length){
+    f.metrics.forEach(m=>{
+      const gap=(m.plan!=null&&m.fact!=null)?m.fact-m.plan:null;
+      const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
+      const gc=gap==null?'var(--dim)':gap<0?'var(--red)':'var(--mint)';
+      const gapTxt=gap==null?'—':((gap>0?'+':'')+Math.round(gap*10)/10);
+      h+='<div class="gapline"><span style="flex-basis:100%"><b>'+esc(m.name)+'</b>'+(pct!=null?' · '+pct+'% плана':'')+'</span>'+
+        (gap!=null?'<span>разрыв <b style="color:'+gc+'">'+gapTxt+'</b></span>':'')+
+        (m.hypothesis?'<span style="flex-basis:100%">версия отдела: '+esc(m.hypothesis)+'</span>':'')+
+        (m.question?'<span style="flex-basis:100%">вопрос на СС: '+esc(m.question)+'</span>':'')+'</div>';
+    });
+    if(!f.metrics.length)h+='<p class="note">Метрики не внесены.</p>';
+  }else h+='<p class="note">Форма отдела не заполнена — попросите куратора заполнить страницу «ОТДЕЛ»: разрывы и версии причин появятся здесь автоматически.</p>';
+  h+='</div>';
+
+  h+='<div class="detsec"><p class="minihead">Проблемы отдела и варианты решений</p>';
+  if(f&&f.problems&&f.problems.length){
+    f.problems.forEach(p=>{
+      h+='<div class="textitem '+(p.level==='На всю систему'?'fear':'')+'"><b>'+esc(p.desc)+'</b>'+
+        (p.level?' <span class="dmeta">'+esc(p.level)+'</span>':'')+
+        (p.causes?'<br>Причины (версия отдела): '+esc(p.causes):'')+
+        (p.adjacent?'<br>Смежные причины: '+esc(p.adjacent):'')+
+        (p.sol1?'<br><b style="color:var(--mint)">1.</b> '+esc(p.sol1):'')+
+        (p.sol2?'<br><b style="color:var(--cyan)">2.</b> '+esc(p.sol2):'')+
+        (p.compare?'<br>Сравнение: '+esc(p.compare):'')+'</div>';
+    });
+  }else h+='<p class="note">Проблемы не внесены.</p>';
+  h+='</div>';
+
+  const hy=a.hyps.filter(x=>x.link===l.name&&x.text);
+  h+='<div class="detsec"><p class="minihead">Что говорят участники об этом звене</p>';
+  if(hy.length)hy.forEach(x=>{h+='<div class="textitem">'+esc(x.text)+'</div>';});
+  else h+='<p class="note">По этому звену гипотез участников нет.</p>';
+  h+='</div>';
+
+  if(f&&f.cross&&f.cross.some(c=>c.answer)){
+    h+='<div class="detsec"><p class="minihead">Кросс-функциональный контур · ответы отдела</p>';
+    f.cross.forEach((c,i)=>{if(c.answer)h+='<div class="textitem"><b>'+esc(CROSS_Q[i])+'</b><br>'+esc(c.answer)+'</div>';});
+    h+='</div>';
+  }
+  h+='</div>';
+  host.innerHTML=h;
+}
+
 function renderDash(){
-  const all=loadAll();
-  if(!all.length){$('#dash').hidden=true;$('#dz-count').textContent='Нет анкет. Загрузите JSON-файлы.';return}
-  $('#dash').hidden=false;$('#dz-count').textContent='Анкет в расчёте: '+all.length;
-  $('#st-n').textContent=all.length;
-  const teams=all.map(a=>+a.step1.teamSize||0).filter(x=>x>0).sort((x,y)=>x-y);
-  $('#st-team').textContent=teams.length?teams[Math.floor(teams.length/2)]:'—';
-  $('#st-rev').textContent=(all.reduce((s,a)=>s+(+a.step2.revenue||0),0)/1e6).toFixed(1)+' млн';
-  $('#st-stage').textContent=(freq(all.map(a=>a.step1.stage))[0]||['—'])[0];
-  $('#st-dyn').textContent=(freq(all.map(a=>a.step2.dynamics))[0]||['—'])[0];
-  $('#st-ready').textContent=(freq(all.map(a=>a.step3.ready))[0]||['—'])[0];
-  const lims=all.flatMap(a=>(a.step3.limits||[]).map(l=>l.what));
-  const lf=freq(lims);
-  $('#tab-lim tbody').innerHTML=lf.slice(0,8).map((x,i)=>'<tr'+(i===0?' class="hl"':'')+'><td>'+(i+1)+'</td><td>'+esc(x[0])+'</td><td>'+x[1]+'</td><td>'+pct(x[1],lims.length)+'</td><td><div class="bar"><i style="width:'+Math.round(x[1]/lims.length*100)+'%"></i></div></td></tr>').join('');
-  const cl=clusterize(lims);
-  $('#clust').innerHTML=cl.map(c=>'<div class="pcard" style="margin:8px 0"><h4>'+c.name+' <span class="chip'+(c.n>=lims.length*0.3?' hot':c.n>=lims.length*0.15?' mid':'')+'">'+c.n+'</span></h4><div class="dim">'+esc(c.items.slice(0,5).join(' · '))+(c.items.length>5?' …':'')+'</div></div>').join('');
-  $('#goals').innerHTML=all.map(a=>'<div class="kcard"><b>'+esc(a.who.fio)+'</b>: '+esc(a.step3.goal)+'</div>').join('')||'<p class="dim">Цели не указаны.</p>';
-  const pr=all.flatMap(a=>a.step5.priorities||[]);
-  const pf=freq(pr);
-  $('#prio').innerHTML=pf.map(x=>'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>'+esc(x[0])+'</span><span class="dim">'+x[1]+' · '+pct(x[1],pr.length)+'</span></div><div class="bar bl"><i style="width:'+Math.round(x[1]/pr.length*100)+'%"></i></div></div>').join('');
-  const rd=freq(all.map(a=>a.step3.ready));
-  $('#ready').innerHTML=rd.map(x=>'<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>'+esc(x[0])+'</span><span class="dim">'+x[1]+' · '+pct(x[1],all.length)+'</span></div><div class="bar gr"><i style="width:'+Math.round(x[1]/all.length*100)+'%"></i></div></div>').join('');
-  const md=freq(all.map(a=>a.step5.mood));
-  $('#moods').innerHTML='<div class="stars">'+['🔥','🙂','😐','😬'].map(m=>{const n=md.find(x=>x[0]===m);return '<span title="'+m+'" style="opacity:'+(n?1:.35)+';filter:grayscale('+(n?0:1)+')">'+m+(n?' <small style="font-size:12px;color:#888">×'+n[1]+'</small>':'')+'</span>'}).join(' ')+'</div>';
-  $('#joys').innerHTML=all.map(a=>'<div class="kcard">'+esc(a.step2.joy)+'</div>').join('')||'<p class="dim">—</p>';
-  $('#pains').innerHTML=all.map(a=>'<div class="kcard">'+esc(a.step2.pain)+'</div>').join('')||'<p class="dim">—</p>';
-  buildAI(all);
+  const host=document.getElementById('dash-body');
+  const realSubs=store.load().subs;
+  const demoOn=realSubs.length<DEMO_MIN;
+  const subs=demoOn?DEMO_SUBS:realSubs;
+  const a=aggregate(subs);
+  if(!a.n){host.innerHTML='<div class="panel"><p class="note">Пока нет ни одной анкеты.</p></div>';return;}
+  let h='';
+  if(demoOn)h+='<div class="panel" style="border-color:#fbbf2455;background:#fbbf240a">'+
+    '<p class="note" style="color:var(--amber);margin:0">⚠ ДЕМО-РЕЖИМ: показаны синтетические данные компании-примера. '+
+    'Дашборд станет живым после '+DEMO_MIN+' реальных анкет (сейчас '+realSubs.length+'). Демо-данные не попадают в выгрузку.</p></div>';
+
+  /* Сводная статистика */
+  h+='<div class="grid3" style="grid-template-columns:repeat(4,1fr)">';
+  h+='<div class="stat"><div class="v">'+a.n+'</div><div class="l">анкет</div></div>';
+  h+='<div class="stat"><div class="v">'+(a.perScoreMean!=null?fmt(a.perScoreMean,1):'—')+'</div><div class="l">оценка периода (ср.)</div></div>';
+  h+='<div class="stat"><div class="v" style="font-size:13px;line-height:1.6">'+(a.weak?esc(a.weak.name):'—')+'</div><div class="l">кандидат в ограничения</div></div>';
+  h+='<div class="stat"><div class="v">'+(a.weak?fmt(a.weak.mean,0):'—')+'</div><div class="l">его балл (0–100)</div></div>';
+  h+='</div>';
+
+  /* Табло звеньев: карточки с графиком, статусом и куратором; клик → детализация причин */
+  const formsCur=demoOn?DEMO_CUR:curStore.load().forms;
+  h+='<div class="panel"><p class="minihead" style="margin-bottom:10px">Табло звеньев · клик по окну — детализация: почему так</p><div class="linkgrid">';
+  a.ranked.forEach((l,li)=>{
+    const f=curFormFor(formsCur,l.name);
+    const cls=l.mean<45?'crit':l.mean<65?'watch':'ok';
+    const pf=f&&f.metrics&&f.metrics.length?
+      Math.round(f.metrics.reduce((s,m)=>s+((m.plan>0&&m.fact!=null)?m.fact/m.plan*100:0),0)/f.metrics.length):null;
+    h+='<div class="lcard '+cls+(selLinkId===l.id?' sel':'')+'" data-link="'+l.id+'">'+
+      '<div class="lc-top"><div><div class="lc-id">0'+(li+1)+'</div>'+
+      '<div class="lc-name">'+esc(l.name)+'</div>'+
+      '<div class="lc-cur">'+(f?'куратор: '+esc(f.curator):'форма отдела не заполнена')+'</div></div>'+
+      '<span class="tag '+l.tagCls+'">'+l.status+'</span></div>'+
+      '<div class="lc-body"><div class="lc-score" style="color:'+colorOf(l.mean)+'">'+fmt(l.mean,0)+'</div>'+
+      '<div class="lc-spark">'+spark(l.vals,colorOf(l.mean))+'</div></div>'+
+      '<div class="lc-kv"><span>σ <b>'+l.sigma.toFixed(1)+'</b></span>'+
+      (pf!=null?'<span>П/Ф <b>'+pf+'%</b></span>':'')+
+      (f&&f.problems?'<span>проблем <b>'+f.problems.length+'</b></span>':'')+'</div>'+
+      (a.weak&&a.weak.id===l.id?'<div class="lc-flag">ОГРАНИЧЕНИЕ СИСТЕМЫ</div>':'')+
+      '</div>';
+  });
+  h+='</div><p class="note" style="margin:10px 0 0">Балл — средняя оценка звена по анкете (0–100), график — её профиль по вопросам. '+
+    'П/Ф — средний процент выполнения плана по форме отдела. ⚠ σ≥0,25 — команда спорит: покажите разброс на сессии, спор оценок — сам по себе данные. '+
+    'По ТОС фокус — одно звено, а не «всё сразу».</p></div>';
+
+  /* Гипотезы */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Гипотезы об узком месте</h2>';
+  const tt=a.typeTally;
+  if(Object.keys(tt).length){
+    h+='<div class="chips">'+Object.keys(TYPES).filter(k=>tt[k]).map(k=>'<span class="chip on" style="cursor:default">'+esc(TYPES[k])+' · '+tt[k]+'</span>').join('')+'</div>';
+  }
+  if(a.hyps.length)a.hyps.forEach(x=>{
+    const tags=[x.link,x.type?TYPES[x.type]:null,x.direction].filter(Boolean)
+      .map(t=>'<span class="dmeta" style="border:1px solid var(--line);border-radius:3px;padding:1px 6px">'+esc(t)+'</span>').join(' ');
+    h+='<div class="textitem"><div style="margin-bottom:4px">'+tags+'</div>'+esc(x.text)+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Почему не 10 */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Почему не 10? Причины по оценке периода</h2>';
+  if(a.reasons.length)a.reasons.forEach(r=>{
+    h+='<div class="textitem">'+r.filter(Boolean).map(x=>'• '+esc(x)).join('<br>')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Настрой + проценты */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Настрой команды перед сессией</h2>';
+  a.resource.forEach(r=>{if(r.n)h+=barRow(esc(r.label),r.mean);});
+  h+='<div class="grid3" style="margin-top:12px">';
+  a.pcts.forEach(p=>{h+='<div class="stat"><div class="v">'+(p.mean!=null?p.mean.toFixed(0)+'%':'—')+'</div><div class="l">'+esc(p.label)+'</div></div>';});
+  h+='</div></div>';
+
+  /* Ретроспектива */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Ретроспектива периода</h2>';
+  h+='<h3 class="sub">Достижения и прорывы</h3>';
+  if(a.retro.ach.length)a.retro.ach.forEach(x=>{
+    h+='<div class="textitem warn"><b>'+esc(x.what)+'</b>'+(x.result?'<br>'+esc(x.result):'')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='<h3 class="sub">Ошибки и уроки</h3>';
+  if(a.retro.mis.length)a.retro.mis.forEach(x=>{
+    h+='<div class="textitem"><b>'+esc(x.what)+'</b>'+(x.lesson?'<br>Вывод: '+esc(x.lesson):'')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='<h3 class="sub">Что беспокоит</h3>';
+  if(a.retro.worry.length)a.retro.worry.forEach(x=>{h+='<div class="textitem fear">'+esc(x)+'</div>';});
+  else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Благодарности */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Благодарности <span class="dmeta">только для модератора</span></h2>';
+  if(a.grats.length)a.grats.forEach(g=>{
+    h+='<div class="textitem warn"><i>'+esc(g.to)+'</i> — '+esc(g.what||'')+(g.why?'<br>Условие успеха: '+esc(g.why):'')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Ожидания и страхи */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Ожидания от сессии</h2>';
+  h+='<h3 class="sub">Лучший результат</h3>';
+  if(a.expects.best.length)a.expects.best.forEach(x=>{h+='<div class="textitem warn">'+esc(x)+'</div>';});
+  else h+='<p class="note">Пока пусто.</p>';
+  h+='<h3 class="sub">Главные страхи</h3>';
+  if(a.expects.fear.length)a.expects.fear.forEach(x=>{h+='<div class="textitem fear">'+esc(x)+'</div>';});
+  else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  h+='<p class="note">Все ответы анонимны; данные лежат в браузере участника и у модератора. '+
+    (demoOn?'Выгрузка содержит только реальные анкеты — сейчас их '+realSubs.length+'.':'')+'</p>';
+  host.innerHTML=h;
+  /* клик по окну звена → выбор + детализация причин */
+  if(!selLinkId||!a.ranked.some(l=>l.id===selLinkId))selLinkId=a.weak?a.weak.id:(a.ranked[0]?a.ranked[0].id:null);
+  host.querySelectorAll('.lcard').forEach(c=>{
+    c.onclick=()=>{selLinkId=c.dataset.link;
+      host.querySelectorAll('.lcard').forEach(x=>x.classList.toggle('sel',x.dataset.link===selLinkId));
+      renderLinkDetail(a,formsCur);};
+  });
+  renderLinkDetail(a,formsCur);
 }
-function buildAI(all){
-  const L=[];
-  L.push('Ты — опытный фасилитатор стратегических сессий. Ниже агрегированные данные анкет участников (JSON). Подготовь: 1) список из 5–7 ключевых тем для обсуждения на сессии (с приоритетами), 2) предварительную гипотезу о главном системном ограничении (ТОС), 3) предложения по повестке сессии с таймингом.');
-  L.push('');
-  L.push(JSON.stringify(all,null,2));
-  $('#ai-out').value=L.join('\n');
-}
-function copyAI(){const t=$('#ai-out');t.select();document.execCommand('copy');}
-function exportReport(){const t=$('#ai-out').value;const blob=new Blob([t],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stratsessiya-svodka.txt';a.click();URL.revokeObjectURL(a.href);}
+
+/* ── Экспорт / импорт / очистка ── */
+document.getElementById('exp-json').onclick=()=>{
+  const payload={meta:{app:'stratsessiya-test',version:'1.5',exportedAt:new Date().toISOString(),
+    links:LINKS,questions:Q,scale:'1..10',reverseIndices:REV,
+    normalization:'mean(effective scores)*10',thresholds:{constraint:45,watch:65},sigmaFlag:0.25,
+    types:TYPES,directions:DIRS,resource:RESOURCE},
+    submissions:store.load().subs};
+  download(payload,'stratsessiya-export-'+new Date().toISOString().slice(0,10)+'.json','application/json');
+};
+document.getElementById('exp-csv').onclick=()=>{
+  const subs=store.load().subs;
+  const rows=[['id','ts','link','link_name','q1','q2','q3','q4','q5','q6','composite_0_100']];
+  subs.forEach(s=>LINKS.forEach(l=>{
+    const blk=s.links&&s.links[l.id];
+    if(!blk||blk.skipped)return;
+    const sc=blk.scores||[];
+    rows.push([s.id,s.ts,l.id,l.name,...Q.map((_,qi)=>sc[qi]==null?'':sc[qi]),fmt(linkComposite(blk),1)]);
+  }));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'stratsessiya-'+new Date().toISOString().slice(0,10)+'.csv');
+};
+document.getElementById('imp-btn').onclick=()=>document.getElementById('imp-file').click();
+document.getElementById('imp-file').addEventListener('change',e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  const cur=store.load();const ids=new Set(cur.subs.map(s=>s.id));
+  let added=0,done=0;
+  files.forEach(f=>{
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const data=JSON.parse(rd.result);
+        const subs=Array.isArray(data)?data:(data.submissions||data.subs||[data]);
+        subs.forEach(s=>{if(s&&s.id&&s.links&&!ids.has(s.id)){cur.subs.push(s);ids.add(s.id);added++;}});
+      }catch(err){alert('Не удалось импортировать '+f.name+': '+err.message);}
+      if(++done===files.length){
+        store.save(cur);
+        document.getElementById('imp-status').textContent='Импортировано анкет: '+added+' (всего '+cur.subs.length+')';
+        renderDash();
+      }
+    };
+    rd.readAsText(f);
+  });
+  e.target.value='';
+});
+document.getElementById('clear').onclick=()=>{
+  if(!confirm('Удалить ВСЕ анкеты из этого браузера?'))return;
+  localStorage.removeItem(LS_KEY);renderDash();
+  document.getElementById('imp-status').textContent='Данные очищены.';
+};
 
 /* ── Роутер ── */
 function router(){
