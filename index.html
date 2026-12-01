@@ -90,6 +90,7 @@ textarea:focus,select:focus,input[type=number]:focus{outline:none;border-color:v
 .stat{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;}
 .stat .v{font-family:'JetBrains Mono',monospace;font-weight:800;font-size:20px;}
 .stat .l{font-size:10px;color:var(--faint);margin-top:2px;}
+.stat .d{font-size:9px;color:var(--faint);opacity:.75;margin-top:3px;line-height:1.35;}
 .actions{display:flex;flex-wrap:wrap;gap:8px;}
 .success{text-align:center;padding:30px 16px;}
 .okcircle{width:52px;height:52px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
@@ -178,7 +179,7 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6</small></div>
+    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6.1</small></div>
     <nav class="nav">
       <a href="#/" id="nav-form">АНКЕТА</a>
       <a href="#/curator" id="nav-cur">ОТДЕЛ</a>
@@ -1305,9 +1306,9 @@ function renderDash(){
   /* Сводная статистика */
   h+='<div class="grid3" style="grid-template-columns:repeat(4,1fr)">';
   h+='<div class="stat"><div class="v">'+a.n+'</div><div class="l">анкет</div></div>';
-  h+='<div class="stat"><div class="v">'+(a.perScoreMean!=null?fmt(a.perScoreMean,1):'—')+'</div><div class="l">оценка периода (ср.)</div></div>';
-  h+='<div class="stat"><div class="v" style="font-size:13px;line-height:1.6">'+(a.weak?esc(a.weak.name):'—')+'</div><div class="l">кандидат в ограничения</div></div>';
-  h+='<div class="stat"><div class="v">'+(a.weak?fmt(a.weak.mean,0):'—')+'</div><div class="l">его балл (0–100)</div></div>';
+  h+='<div class="stat"><div class="v">'+(a.perScoreMean!=null?fmt(a.perScoreMean,1):'—')+'</div><div class="l">оценка периода (ср.)</div><div class="d">средний балл из анкет · шкала 1–10 (шаг 05)</div></div>';
+  h+='<div class="stat"><div class="v" style="font-size:13px;line-height:1.6">'+(a.weak?esc(a.weak.name):'—')+'</div><div class="l">кандидат в ограничения</div><div class="d">минимальный балл среди звеньев</div></div>';
+  h+='<div class="stat"><div class="v">'+(a.weak?fmt(a.weak.mean,0):'—')+'</div><div class="l">его балл (0–100)</div><div class="d">среднее по 6 вопросам анкеты · выше = здоровее</div></div>';
   h+='</div>';
 
   /* Табло звеньев: карточки с графиком, статусом и куратором; клик → детализация причин */
