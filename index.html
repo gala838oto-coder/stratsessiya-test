@@ -564,7 +564,7 @@ function buildDemo(){
     return {id:'demo'+(i+1),ts:'2026-11-2'+(i%9)+'T09:00:00.000Z',
       hyp:{link:hk,type:hd.type,direction:hd.dir,text:hd.texts[i%hd.texts.length]},
       links,
-      retro:{achievements:[{what:ach[i%6][0],result:ach[i%6][1]},{what:ach[(i+3)%6][0],result:ach[(i+3)%6][1]}],
+      retro:{achievements:[{what:ach[i%6][0],result:ach[i%6][1]}],
              mistakes:[{what:mis[i%6][0],lesson:mis[i%6][1]}],
              worry:worry[i%6]},
       grat:i<3?[{to:grats[i][0],what:grats[i][1],why:grats[i][2]}]:[],
@@ -1459,7 +1459,7 @@ document.getElementById('clear').onclick=()=>{
 
 /* ── Роутер ── */
 function router(){
-  const h=location.hash||'#'/'';
+  const h=location.hash||'#/';
   const dash=h.indexOf('#/svodka')===0;
   const curv=h.indexOf('#/curator')===0;
   const priv=h.indexOf('#/privacy')===0;
