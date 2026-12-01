@@ -1459,4 +1459,22 @@ document.getElementById('clear').onclick=()=>{
 
 /* ── Роутер ── */
 function router(){
-  const h=location.hash||'#/';
+  const h=location.hash||'#'/'';
+  const dash=h.indexOf('#/svodka')===0;
+  const curv=h.indexOf('#/curator')===0;
+  const priv=h.indexOf('#/privacy')===0;
+  document.getElementById('view-form').hidden=dash||curv||priv;
+  document.getElementById('view-dash').hidden=!dash;
+  document.getElementById('view-curator').hidden=!curv;
+  document.getElementById('view-privacy').hidden=!priv;
+  document.getElementById('nav-form').classList.toggle('on',!dash&&!curv&&!priv);
+  document.getElementById('nav-dash').classList.toggle('on',dash);
+  document.getElementById('nav-cur').classList.toggle('on',curv);
+  if(dash)renderDash();else if(curv)renderCurForms();else if(priv)window.scrollTo(0,0);else showStep(curStep);
+}
+window.addEventListener('hashchange',router);
+document.querySelectorAll('.brand').forEach(b=>{b.style.cursor='pointer';b.addEventListener('click',()=>{location.hash='#/';});});
+router();
+</script>
+</body>
+</html>
