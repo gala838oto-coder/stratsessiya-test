@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050810">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -163,12 +163,22 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
   background:var(--panel2);border:1px solid var(--line-soft);border-radius:4px;padding:8px 10px;margin-bottom:6px;}
 .gapline b{font-family:'JetBrains Mono',monospace;}
 .minihead{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--faint);margin:0 0 6px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;}
+/* ── согласие на обработку ПДн ── */
+.consent{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:12px 14px;}
+.consent.warn{border-color:#f87171aa;box-shadow:0 0 0 1px #f8717155;}
+.consent label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:12px;line-height:1.55;color:var(--dim);}
+.consent input[type=checkbox]{margin-top:2px;width:16px;height:16px;flex-shrink:0;accent-color:var(--cyan);cursor:pointer;}
+.consent a{color:var(--cyan);}
+.priv-doc h3{margin:16px 0 6px;font-size:13px;}
+.priv-doc p,.priv-doc li{font-size:12.5px;line-height:1.6;color:var(--dim);}
+.priv-doc ul{padding-left:18px;margin:4px 0;}
+.priv-doc .plh{color:var(--amber);font-weight:700;}
 </style>
 </head>
 <body>
 <header>
   <div class="hwrap">
-    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.5</small></div>
+    <div class="brand">СТРАТСЕССИЯ<small>тестовый сбор данных · v1.6</small></div>
     <nav class="nav">
       <a href="#/" id="nav-form">АНКЕТА</a>
       <a href="#/curator" id="nav-cur">ОТДЕЛ</a>
@@ -299,6 +309,16 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
         <div class="qlabel">Ваш главный страх: что может пойти не так на сессии или после неё?</div>
         <textarea id="expect-fear" rows="2"></textarea>
       </div>
+      <div class="consent" id="consent-box">
+        <label>
+          <input type="checkbox" id="consent-check">
+          <span>Я даю согласие модератору сессии (оператору персональных данных) на обработку указанных мною
+            в анкете персональных данных — имени, оценок и свободных текстовых ответов — в целях подготовки
+            и проведения стратегической сессии. Передача третьим лицам не осуществляется. Подтверждаю, что лица,
+            которых я упоминаю в ответах (в том числе в благодарностях), мной проинформированы об этом.
+            <a href="#/privacy">Политика обработки персональных данных →</a></span>
+        </label>
+      </div>
     </div>
   </section>
 
@@ -419,6 +439,65 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
     <div class="faint mt8" id="imp-status"></div>
     <div class="faint mt8">CSV — оценки в длинном формате (строка = участник × звено), открывается в Excel.
       JSON — полная копия всех данных.</div>
+  </div>
+</main>
+
+<!-- ══════════ ПОЛИТИКА ОБРАБОТКИ ПЕРСОНАЛЬНЫХ ДАННЫХ ══════════ -->
+<main id="view-privacy" hidden>
+  <div class="panel priv-doc">
+    <h1>Политика обработки персональных данных</h1>
+    <p class="note" style="margin-bottom:4px"><b style="color:var(--amber)">Черновик.</b> Реквизиты оператора и сроки хранения подставляет модератор
+      перед публикацией — они отмечены <span class="plh">янтарным</span>.</p>
+
+    <h3>1. Общие сведения</h3>
+    <p>Оператор персональных данных: <span class="plh">[ФИО / ИП / самозанятый, реквизиты]</span>.
+      Контакт для вопросов по обработке ПДн: <span class="plh">[телефон / e-mail]</span>.
+      Настоящая политика описывает обработку данных, собираемых веб-приложением «Стратсессия» (анкета участника
+      и кураторская форма отдела) при подготовке к стратегической сессии.</p>
+
+    <h3>2. Состав собираемых персональных данных</h3>
+    <ul>
+      <li>имя участника;</li>
+      <li>оценки по шкалам 1–10 и числовые ответы;</li>
+      <li>свободные текстовые ответы (гипотезы об узком месте, достижения, ошибки, ожидания, страхи);</li>
+      <li>поимённые благодарности в адрес коллег — персональные данные третьих лиц, упомянутых участником.</li>
+    </ul>
+
+    <h3>3. Цели обработки</h3>
+    <p>Подготовка и проведение стратегической сессии: формирование обезличенной сводки оценок, карты узких мест,
+      анализ командного настроя. Иные цели не преследуются.</p>
+
+    <h3>4. Правовые основания</h3>
+    <p>Согласие субъекта персональных данных на обработку его персональных данных — п. 1 ч. 1 ст. 6
+      Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных». Согласие даётся участником
+      отметкой в анкете перед отправкой.</p>
+
+    <h3>5. Порядок и сроки обработки и хранения</h3>
+    <p>Данные обрабатываются до достижения цели, а затем <span class="plh">[удаляются / хранятся N лет]</span>.
+      Хранение: на устройстве участника (локальное хранилище браузера) и у модератора в виде файлов
+      экспорта; серверная передача данных не осуществляется.</p>
+
+    <h3>6. Передача третьим лицам</h3>
+    <p>Не осуществляется. Участник вправе скачать файл со своими ответами и передать его модератору самостоятельно;
+      иные получатели отсутствуют.</p>
+
+    <h3>7. Обезличивание</h3>
+    <p>Агрегированные показатели сводки (баллы звеньев, отклонения, настроение команды) формируются
+      в обезличенном виде и не позволяют идентифицировать участника.</p>
+
+    <h3>8. Права субъекта</h3>
+    <p>Субъект вправе получить информацию об обработке своих данных, потребовать уточнения, блокирования
+      или удаления, а также отозвать согласие, обратившись к оператору по контактам из п. 1. Отзыв согласия
+      означает невозможность участия в сессии через анкету.</p>
+
+    <h3>9. Меры защиты</h3>
+    <p>Данные не передаются по сети на сервер оператора: они сохраняются локально в браузере участника,
+      перенос к модератору — только файлами экспорта по инициативе участника. Доступ к данным имеют
+      участник и модератор.</p>
+
+    <div class="actions" style="margin-top:16px">
+      <a class="btn btn-o" href="#/" style="display:inline-block;text-decoration:none">← ВЕРНУТЬСЯ К АНКЕТЕ</a>
+    </div>
   </div>
 </main>
 
@@ -732,8 +811,18 @@ function showStep(n){
   btnBack.style.visibility=curStep===0?'hidden':'visible';
   btnNext.textContent=curStep===steps.length-1?'ОТПРАВИТЬ АНКЕТУ':'ДАЛЕЕ →';
   document.getElementById('nav-hint').style.visibility=curStep===0?'visible':'hidden';
-  checkStep0();window.scrollTo(0,0);
+  checkStep0();
+  /* последний шаг: отправка возможна только с согласием на обработку ПДн */
+  if(curStep===steps.length-1)btnNext.disabled=!consentCheck.checked;
+  else if(curStep!==0)btnNext.disabled=false;
+  window.scrollTo(0,0);
 }
+/* согласие на обработку ПДн (обязательное для отправки) */
+const consentCheck=document.getElementById('consent-check');
+consentCheck.onchange=()=>{
+  document.getElementById('consent-box').classList.remove('warn');
+  if(curStep===steps.length-1)btnNext.disabled=!consentCheck.checked;
+};
 btnBack.onclick=()=>showStep(curStep-1);
 btnNext.onclick=()=>{curStep===steps.length-1?submitAnketa():showStep(curStep+1);};
 
@@ -741,10 +830,18 @@ btnNext.onclick=()=>{curStep===steps.length-1?submitAnketa():showStep(curStep+1)
 const gv=id=>document.getElementById(id).value.trim();
 const gnum=id=>{const v=document.getElementById(id).value;return v===''?null:Math.max(0,Math.min(100,+v));};
 function submitAnketa(){
+  if(!consentCheck.checked){ /* двойная защита: кнопка заблокирована, но проверяем и здесь */
+    const box=document.getElementById('consent-box');
+    box.classList.add('warn');
+    box.scrollIntoView({behavior:'smooth',block:'center'});
+    consentCheck.focus();
+    return;
+  }
   const d=store.load();
   const sub={
     id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
     ts:new Date().toISOString(),
+    consent:{given:true,at:new Date().toISOString()},
     hyp:{link:state.hypLink,type:state.hypType,direction:state.hypDir,text:hypText.value.trim()},
     links:JSON.parse(JSON.stringify(state.links)),
     retro:{achievements:state.ach.filter(r=>r.what.trim()||r.result.trim()),
@@ -1362,16 +1459,18 @@ document.getElementById('clear').onclick=()=>{
 
 /* ── Роутер ── */
 function router(){
-  const h=location.hash||'#/';
+  const h=location.hash||'#/'';
   const dash=h.indexOf('#/svodka')===0;
   const curv=h.indexOf('#/curator')===0;
-  document.getElementById('view-form').hidden=dash||curv;
+  const priv=h.indexOf('#/privacy')===0;
+  document.getElementById('view-form').hidden=dash||curv||priv;
   document.getElementById('view-dash').hidden=!dash;
   document.getElementById('view-curator').hidden=!curv;
-  document.getElementById('nav-form').classList.toggle('on',!dash&&!curv);
+  document.getElementById('view-privacy').hidden=!priv;
+  document.getElementById('nav-form').classList.toggle('on',!dash&&!curv&&!priv);
   document.getElementById('nav-dash').classList.toggle('on',dash);
   document.getElementById('nav-cur').classList.toggle('on',curv);
-  if(dash)renderDash();else if(curv)renderCurForms();else showStep(curStep);
+  if(dash)renderDash();else if(curv)renderCurForms();else if(priv)window.scrollTo(0,0);else showStep(curStep);
 }
 window.addEventListener('hashchange',router);
 document.querySelectorAll('.brand').forEach(b=>{b.style.cursor='pointer';b.addEventListener('click',()=>{location.hash='#/';});});
