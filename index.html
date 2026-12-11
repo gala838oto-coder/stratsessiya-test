@@ -551,10 +551,1265 @@ input[type=text]:focus{outline:none;border-color:var(--cyan);}
   </div>
 </main>
 
-<script src="app1.js?v=9"></script>
-<script src="app2.js?v=9"></script>
-<script src="app3.js?v=9"></script>
-<script src="app4.js?v=9"></script>
-<script src="app5.js?v=9"></script>
+<script>
+'use strict';
+/* ── Методология (зафиксированная терминология v1.2/1.3) ── */
+const LINKS=[
+  {id:'sales',name:'Продажи'},{id:'plan',name:'Планирование'},{id:'supply',name:'Снабжение'},
+  {id:'prod',name:'Производство'},{id:'logi',name:'Логистика'},{id:'fin',name:'Финансы'}
+];
+const Q=[
+  'Сотрудники звена понимают свою зону ответственности и критерии оценки их работы',
+  'Выполнение планов',
+  'Скорость реакции на запросы других отделов и изменения',
+  'Из-за этого звена у других звеньев срываются сроки',
+  'Качество на выходе',
+  'Проблемы звена системно повторяются'
+];
+const REV=[3,5]; /* обратные вопросы: формулируем прямо негативно, без «НЕ» */
+const RESOURCE=['Уровень моей энергии','Я понимаю цели сессии','Уровень доверия в команде','Готовность команды к изменениям'];
+const TYPES={capacity:'Мощность',market:'Рынок',rules:'Правила'};
+const DIRS=['Целевой продукт','Сервис','Производительность','Другое'];
+/* ДЕМО-список имён для блока благодарностей. Перед реальной сессией модератор заменяет
+   его на фактические ФИО команды — только в локальной версии файла. */
+const NAMES=['А. Волкова','Д. Ким','М. Гареев','И. Сорокин','Е. Панова','О. Третьяк',
+  'Р. Шаяхметов','Н. Одинцова','В. Кравцов','Л. Фомина','П. Садовников','Ю. Беркутова'];
+const LS_KEY='strat_test_v3';
+const VERSION='1.8.4';
+{const verEl=document.querySelector('.brand small');if(verEl)verEl.textContent=(verEl.textContent||'').replace(/v[\d.]+/,'v'+VERSION);}
+
+/* ── Демо-данные «компании-примера» (9 участников, ограничение — Производство).
+      Показываются в сводке, пока реальных анкет < 4, чтобы один человек
+      сразу увидел ценность дашборда. Детерминированный генератор. ── */
+function buildDemo(){
+  let s=42;const rnd=()=>((s=s*1664525+1013904223>>>0)/4294967296);
+  const clamp=v=>Math.max(1,Math.min(10,Math.round(v)));
+  const prof={ /* [обычный вопрос, обратный вопрос] базовые уровни по звеньям */
+    sales:[7,3],plan:[5,6],supply:[6,5],prod:[3,8],logi:[5,6],fin:[7,3]
+  };
+  const hypDefs={
+    prod:{type:'capacity',dir:'Производительность',texts:['Линия встаёт каждую неделю, все сроки упираются в цех','Очередь заказов перед производством растёт третий месяц','Цех не вывозит объём, остальные звенья простаивают','Всё горит из-за производства, оттуда и начинать','Узкое место — оборудование цеха, это видно по простоям']},
+    logi:{type:'capacity',dir:'Сервис',texts:['Отгрузки срываются на складе, машины ждут по полдня']},
+    plan:{type:'rules',dir:'Производительность',texts:['Планерки есть, а плана фактически нет — каждый день аврал']},
+    supply:{type:'market',dir:'Целевой продукт',texts:['Сырьё привозят в последний момент, производство стоит']}
+  };
+  const ach=[['Запустили вторую смену','Выпуск вырос с 420 до 610 единиц в месяц'],['Закрыли крупный контракт','1,2 млн ₽, загрузка цеха на 3 месяца вперёд'],['Навели порядок на складе','Поиск позиции: 25 мин → 7 мин'],['Сократили брак на линии','С 4,1% до 2,6% за квартал'],['Новый менеджер по продажам вышел на план','7 сделок на 3,4 млн ₽ за квартал'],['Починили систему заявок в снабжение','Согласование заявки: 5 дней → 1 день']];
+  const mis=[['Сорвали отгрузку ключевому клиенту','Сроки считать от ограничения, а не от склада'],['Потеряли неделю из-за простоя линии','Профилактику нельзя откладывать «на после сезона»'],['Два заказа ушли конкуренту по срокам','Нельзя обещать срок до проверки загрузки цеха'],['Отчётность собирали вручную до ночи','Цифра без владельца не работает — назначать ответственного'],['Поставщик подвёл по срокам второй раз','Дублирующий поставщик на критичные позиции'],['Согласования в финансах заняли две недели','Лимиты вместо согласований: рамка вместо переписки']];
+  const worry=['Уход двух наладчиков','Рост цен на сырьё','Пенсионный возраст ключевых мастеров','Кассовые разрывы в декабре','Новый конкурент зашёл с демпингом','Износ основной линии — замена не запланирована'];
+  const grats=[['М. Гареев','Выручил со срочной закупкой','Личный контакт с поставщиком — повторять через договор, а не героизм'],['И. Сорокин','Держал смену в аврал','Сработал запасной график пересменок'],['Е. Панова','Разрулила отгрузку в пятницу вечером','Машину забронировали заранее, а не в день отгрузки']];
+  const perScore=[6,7,6,5,7,6,6,7,5];
+  const reasons=[['Нет прозрачных планов по загрузке цеха','Много ручной работы в отчётности','Решения принимаются медленно'],['Кадровый голод в цехе','Срывы сроков перед клиентами','Пожары вместо плановой работы']];
+  const exp=['Договориться, что чиним в первую очередь','Чтобы производство перестало быть вечным оправданием','Уйти с понятным планом, а не с протоколом','Честно увидеть, где мы тормозим сами','Чтобы решения дожили хотя бы до весны','Общая картина вместо шести отдельных правд'];
+  const fear=['Решения снова не доживут до весны','Производство отобьёт любые выводы цифрами «с поля»','Сессия закончится протоколом, а не планом','Все согласятся в зале и разойдутся в цехах','Не хватит данных, спор перейдёт в мнения','Найдём ограничение, но побоимся его трогать'];
+  const hypKeys=['prod','prod','prod','prod','prod','logi','plan','supply','prod'];
+  return hypKeys.map((hk,i)=>{
+    const links={};
+    LINKS.forEach(l=>{
+      const [b,rb]=prof[l.id];
+      links[l.id]={skipped:false,scores:Q.map((_,qi)=>{
+        const rev=REV.includes(qi);
+        /* у трети участников мнение по планированию противоположное → демо флага σ
+           (на обратных вопросах сдвиг зеркальный: «всё хорошо» = низкий балл по обратному) */
+        const split=l.id==='plan'?(i%3===0?(rev?-5:5):(rev?3:-3)):0;
+        return clamp((rev?rb:b)+split+(rnd()-0.5)*2.4);
+      })};
+    });
+    const hd=hypDefs[hk];
+    return {id:'demo'+(i+1),ts:'2026-11-2'+(i%9)+'T09:00:00.000Z',
+      hyp:{link:hk,type:hd.type,direction:hd.dir,text:hd.texts[i%hd.texts.length]},
+      links,
+      retro:{achievements:[{what:ach[i%6][0],result:ach[i%6][1]},{what:ach[(i+3)%6][0],result:ach[(i+3)%6][1]}],
+             mistakes:[{what:mis[i%6][0],lesson:mis[i%6][1]}],
+             worry:worry[i%6]},
+      grat:i<3?[{to:grats[i][0],what:grats[i][1],why:grats[i][2]}]:[],
+      period:{score:perScore[i],reasons:reasons[i%2]},
+      resource:[clamp(6+(rnd()-0.5)*3),clamp(6+(rnd()-0.5)*3),clamp(7+(rnd()-0.5)*3),clamp(7+(rnd()-0.5)*3)],
+      pct:{fun:Math.round(35+rnd()*35),capFact:Math.round(3+rnd()*8),capPlan:Math.round(10+rnd()*18)},
+      expect:{best:exp[(i+1)%6],fear:fear[i%6]}};
+  });
+}
+const DEMO_SUBS=buildDemo();
+const DEMO_MIN=4; /* меньше реальных анкет — сводка работает в демо-режиме */
+
+/* Демо-формы кураторов для компании-примера (та же детерминированная логика).
+   Заполняют табло звеньев и детализацию, пока реальные кураторы не внесли формы. */
+function buildDemoCur(){
+  const defs={
+    prod:{curator:'И. Сорокин',pf:72,
+      m:[['Выпуск, шт/мес',600,432],['Брак, %',3,7.8],['Срок цикла, дней',5,8.6]],
+      hyp:'Линия 2008 г., плановая профилактика срывается; не хватает двух наладчиков.',
+      q:'Брать ли вторую линию в аренду на пик сезона?',
+      prob:['Срыв сроков 40% заказов, третий квартал подряд; цена — неустойки ~900 тыс. ₽/квартал','Износ линии + кадровый голод в цехе'],
+      sol1:'Пересменка 2-го наладчика между сменами; профилактика по жёсткому графику — без бюджета, 2 недели',
+      sol2:'Аренда линии + найм 2 наладчиков — 3–6 месяцев, ~350 тыс. ₽/мес',
+      cross:['Снабжение привозит сырьё партиями по 5 дней — цех простаивает первую смену; 12% рабочего времени','Новая инициатива продаж (срочные заказы за 48ч) уронит план выпуска на 15%','Правило «заявка в снабжение за 3 дня» при цикле поставки 5 дней','Главная метрика «выпуск шт» растит запасы готовой продукции, которую продажи не вывозят']},
+    plan:{curator:'Д. Ким',pf:81,
+      m:[['План выполнен в срок, %',95,77],['Среднее согласование, дней',2,6]],
+      hyp:'План считается вручную, загрузка цеха видна только в конце месяца.',
+      q:'Внедрять ли сквозное планирование от ограничения?',
+      prob:['План выполнен в срок только на 77%, второй квартал','Ручной расчёт плана, нет видимости загрузки ограничения'],
+      sol1:'Еженедельный план от фактической загрузки цеха — 2 недели, без бюджета',
+      sol2:'ПО планирования — 3–6 месяцев',
+      cross:['Цех узнаёт план изменений за 2 дня — перенастройки съедают 8% мощности','Автоматизация отчётности увеличит нагрузку на цех на этапе внедрения','KPI плановика «% выполнения плана» провоцирует завышать план','Метрика «план в срок» ломается без данных о мощности ограничения в реальном времени']},
+    sales:{curator:'А. Волкова',pf:91,
+      m:[['Выручка, млн ₽/мес',12,11.2],['Конверсия, %',22,19]],
+      hyp:'Сроки отгрузки растут, конкурент берёт тех, кому мы не отвечаем за 2 дня.',
+      q:'Перестать ли обещать срок без проверки загрузки цеха?',
+      prob:['Потеряно 2 крупных заказа по срокам за квартал','Обещаем сроки без проверки загрузки цеха'],
+      sol1:'Запрет обещать срок без подтверждения планирования — немедленно, без бюджета',
+      sol2:'CRM с контролем сроков — 3–6 месяцев',
+      cross:['Производство не сообщает риски срыва заранее — узнаём от клиента','Акция на срочные заказы увеличит отказной поток для производства','KPI «выручка» без учёта маржинальности гонит менеджеров в демпинг','Рост выручки без роста прохода: запасы готовой продукции растут']},
+    supply:{curator:'М. Гареев',pf:96,
+      m:[['Закрыто заявок в срок, %',95,93],['Запас сырья, дней',10,14]],
+      hyp:'Единственный поставщик критичной позиции; цены растут, замены нет.',
+      q:'Нужен ли второй поставщик по критичным позициям, несмотря на +6% цены?',
+      prob:['Поставщик подвёл по срокам второй раз за полгода','Монополия на критичную позицию сырья'],
+      sol1:'Дублирующий поставщик на критичные позиции — 2 недели оформления',
+      sol2:'Контракт с штрафами и складом у поставщика — 3–6 месяцев',
+      cross:['Цех даёт заявки «на вчера», склад гоняет машины полупустыми','Увеличение страхового запаса заморозит ~1,5 млн ₽','Правило «только по заявке с подписью» режет мелкие срочные','Метрика «закрыто заявок» стимулирует закупать с запасом — растут вложения']},
+    logi:{curator:'Е. Панова',pf:88,
+      m:[['Отгрузка в срок, %',97,89],['Стоимость рейса, ₽',8200,9100]],
+      hyp:'Машины ждут комплектации на складе; маршруты собираются вручную.',
+      q:'Внедрять ли диспетчерскую очередь отгрузок от готовности заказа?',
+      prob:['Простой машин на складе до 4 часов, 6 дней в неделю','Ручная сборка маршрутов'],
+      sol1:'Очередь отгрузок по факту комплектации — 2 недели, без бюджета',
+      sol2:'Диспетчерская система — 3–6 месяцев',
+      cross:['Производство закрывает заказы после 16:00 — рейсы уходят пустыми','Новые интервалы доставки для клиентов потребуют ночной отгрузки','Штрафы водителей за простой конфликтуют с очередью склада','Метрика «отгрузка в срок» страдает от готовности продукции, не от логистики']},
+    fin:{curator:'О. Третьяк',pf:95,
+      m:[['Операционные затраты, млн ₽/мес',4.2,4.4],['DSO, дней',38,45]],
+      hyp:'Растут дебиторка и запасы; кассовые разрывы в конце квартала.',
+      q:'Вводить ли лимиты оплаты по срокам поставки вместо ручных согласований?',
+      prob:['DSO вырос с 38 до 45 дней за полгода','Дебиторка и запасы съедают оборотку'],
+      sol1:'Лимиты оплаты вместо ручных согласований — 2 недели',
+      sol2:'Факторинг/овердрафт под контракты — 3–6 месяцев',
+      cross:['Согласования занимают до 2 недель — срываем сроки смежникам','Автоматизация платежей требует чистой первички от всех отделов','Правило «два подписанта свыше 500 тыс.» тормозит срочные закупки','Метрика «затраты» режет профилактику цеха — растёт брак']}
+  };
+  return LINKS.map(l=>{
+    const d=defs[l.id];
+    return{id:'demo-cur-'+l.id,ts:'2026-11-20T10:00:00.000Z',dept:l.name,curator:d.curator,
+      ext:[],metrics:d.m.map((mm,i)=>({name:mm[0],plan:mm[1],fact:mm[2],
+        trend:i===0?'↓ падает':'↑ растёт',status:l.id==='prod'||l.id==='plan'?'Нужно решение на СС':'Закрывается внутри отдела',
+        hypothesis:d.hyp,question:d.q})),
+      problems:[{desc:d.prob[0],level:l.id==='prod'?'На всю систему':(l.id==='plan'?'На смежные звенья':'Локально (по отделу)'),
+        causes:d.prob[1],adjacent:'',sol1:d.sol1,sol2:d.sol2,compare:'Эксплуатация снимает остроту сразу; расширение решает причину, но требует бюджета и времени.'}],
+      growth:[],cross:d.cross.map(a=>({answer:a}))};
+  });
+}
+const DEMO_CUR=buildDemoCur();
+
+/* ── Хранилище ── */
+const store={
+  load(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{subs:[]}}catch(e){return{subs:[]}}},
+  save(d){try{localStorage.setItem(LS_KEY,JSON.stringify(d));return true}catch(e){return false}}
+};
+
+/* ── Скоринг: обратные вопросы переворачиваем, композит ×10 → 0–100 ── */
+const eff=(v,i)=>REV.includes(i)?11-v:v;
+function linkComposite(ans){ /* ans = {skipped, scores[6]} → 0–100 или null */
+  if(!ans||ans.skipped)return null;
+  const vals=ans.scores.map((v,i)=>v==null?null:eff(v,i)).filter(v=>v!=null);
+  if(!vals.length)return null;
+  return vals.reduce((a,b)=>a+b,0)/vals.length*10;
+}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const std=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length);};
+const fmt=(v,d=0)=>v==null?'—':v.toFixed(d);
+const statusOf=m=>m==null?null:m<45?['ОГРАНИЧЕНИЕ','t-crit']:m<65?['НАБЛЮДЕНИЕ','t-watch']:['В НОРМЕ','t-ok'];
+const colorOf=m=>m==null?'var(--faint)':m<45?'var(--red)':m<65?'var(--amber)':'var(--mint)';
+
+/* ── Мини-утилиты DOM ── */
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const scaleLabels=(l,r)=>{const d=el('div','scale-labels');d.innerHTML='<span>'+l+'</span><span>'+r+'</span>';return d;};
+</script>
+<script>
+'use strict';
+/* ═══════════ АНКЕТА ═══════════ */
+const state={hypLink:null,hypType:null,hypDir:null,links:{},ach:[],mis:[],grat:[],
+  period:{score:null},resource:[null,null,null,null]};
+LINKS.forEach(l=>{state.links[l.id]={skipped:false,scores:[null,null,null,null,null,null]};});
+
+/* Одноразовый выбор из чипов */
+function chips(containerId, items, onPick){
+  const box=document.getElementById(containerId);
+  items.forEach(it=>{
+    const val=Array.isArray(it)?it[0]:it, label=Array.isArray(it)?it[1]:it;
+    const b=el('button','chip',esc(label));b.type='button';b.dataset.v=String(val);
+    b.onclick=()=>{const was=b.classList.contains('on');
+      [...box.children].forEach(c=>c.classList.remove('on'));
+      if(!was)b.classList.add('on');
+      onPick(was?null:val);};
+    box.appendChild(b);
+  });
+}
+chips('hyp-chips',LINKS.map(l=>[l.id,l.name]),v=>{state.hypLink=v;checkStep0();});
+chips('hyp-type',Object.entries(TYPES),v=>{state.hypType=v;});
+chips('hyp-dir',DIRS,v=>{state.hypDir=v;});
+const hypText=document.getElementById('hyp-text');
+hypText.addEventListener('input',checkStep0);
+function checkStep0(){
+  const ok=state.hypLink&&hypText.value.trim().length>0;
+  if(curStep===0)document.getElementById('btn-next').disabled=!ok;
+  document.getElementById('nav-hint').style.opacity=ok?'.35':'1';
+}
+
+/* Шаг 2: звенья × 6 вопросов */
+const linkBlocks=document.getElementById('link-blocks');
+LINKS.forEach(l=>{
+  const card=el('div','linkcard');
+  const head=el('div','linkhead');
+  head.appendChild(el('span','linkname',esc(l.name)));
+  const skipLab=el('label','skip');
+  const skipIn=document.createElement('input');skipIn.type='checkbox';
+  skipLab.appendChild(skipIn);skipLab.appendChild(document.createTextNode('не могу оценить'));
+  head.appendChild(skipLab);card.appendChild(head);
+  const rows=[];
+  Q.forEach((q,qi)=>{
+    const row=el('div','qrow');
+    row.appendChild(el('div','qlabel',esc(q)+(REV.includes(qi)?' *':'')));
+    const sc=el('div','scale');
+    for(let v=1;v<=10;v++){
+      const b=el('button','scale',String(v));b.type='button';b.textContent=v;
+      b.onclick=()=>{
+        state.links[l.id].scores[qi]=v;
+        [...sc.children].forEach(c=>c.classList.toggle('on',+c.textContent===v));
+      };
+      sc.appendChild(b);
+    }
+    row.appendChild(sc);
+    row.appendChild(scaleLabels('1 — совсем не согласен','10 — полностью согласен'));
+    card.appendChild(row);rows.push(row);
+  });
+  skipIn.onchange=()=>{
+    state.links[l.id].skipped=skipIn.checked;
+    rows.forEach(r=>r.querySelector('.scale').classList.toggle('off',skipIn.checked));
+  };
+  linkBlocks.appendChild(card);
+});
+
+/* Повторяющиеся строки (достижения, ошибки, благодарности) */
+function rowFactory(listId, arr, fields, addBtnId, startRows){
+  const listEl=document.getElementById(listId);
+  function add(init){
+    const item={};fields.forEach(f=>item[f.k]='');
+    if(init)Object.assign(item,init);
+    arr.push(item);
+    const row=el('div','rowitem');
+    const rm=el('button','rm','✕');rm.type='button';rm.title='Удалить';
+    rm.onclick=()=>{const i=arr.indexOf(item);if(i>-1)arr.splice(i,1);row.remove();};
+    row.appendChild(rm);
+    fields.forEach((f,fi)=>{
+      let inp;
+      if(f.type==='select'){
+        inp=document.createElement('select');
+        inp.innerHTML='<option value="">'+esc(f.ph)+'</option>'+f.options.map(o=>`<option>${esc(o)}</option>`).join('');
+        inp.onchange=()=>item[f.k]=inp.value;
+        if(init)inp.value=item[f.k]||'';
+      }else{
+        inp=document.createElement('textarea');inp.rows=f.rows||1;inp.placeholder=f.ph;
+        inp.addEventListener('input',()=>item[f.k]=inp.value);
+        if(init&&item[f.k])inp.value=item[f.k];
+      }
+      if(fi>0)inp.style.marginTop='6px';
+      if(fi===0)inp.style.width='calc(100% - 24px)';
+      row.appendChild(inp);
+    });
+    listEl.appendChild(row);
+  }
+  document.getElementById(addBtnId).onclick=()=>add();
+  rowFactory._add=rowFactory._add||{};rowFactory._add[listId]=add;
+  for(let i=0;i<(startRows||1);i++)add();
+}
+rowFactory('ach-list',state.ach,[
+  {k:'what',ph:'Что конкретно сделали / где прорыв?',rows:1},
+  {k:'result',ph:'Измеримый результат (в цифрах/фактах)',rows:1}],'ach-add',1);
+rowFactory('mis-list',state.mis,[
+  {k:'what',ph:'В чём ошиблись / что не сработало?',rows:1},
+  {k:'lesson',ph:'Управленческий вывод на будущее',rows:1}],'mis-add',1);
+rowFactory('grat-list',state.grat,[
+  {k:'to',type:'select',ph:'Кому…',options:NAMES},
+  {k:'what',ph:'За что конкретно?',rows:1},
+  {k:'why',ph:'Благодаря чему это стало возможно (условие успеха)?',rows:1}],'grat-add',1);
+
+/* Шаг 5: оценка периода */
+const perScale=document.getElementById('period-scale');
+for(let v=1;v<=10;v++){
+  const b=el('button','scale',String(v));b.type='button';b.textContent=v;
+  b.onclick=()=>{state.period.score=v;[...perScale.children].forEach(c=>c.classList.toggle('on',+c.textContent===v));};
+  perScale.appendChild(b);
+}
+document.getElementById('period-labels').appendChild(scaleLabels('1 — провальный','10 — отличный'));
+
+/* Шаг 6: настрой */
+const resRows=document.getElementById('resource-rows');
+RESOURCE.forEach((r,ri)=>{
+  const row=el('div','qrow');
+  row.appendChild(el('div','qlabel',esc(r)));
+  const sc=el('div','scale');
+  for(let v=1;v<=10;v++){
+    const b=el('button','scale',String(v));b.type='button';b.textContent=v;
+    b.onclick=()=>{state.resource[ri]=v;[...sc.children].forEach(c=>c.classList.toggle('on',+c.textContent===v));};
+    sc.appendChild(b);
+  }
+  row.appendChild(sc);
+  row.appendChild(scaleLabels('1 — низкий','10 — высокий'));
+  resRows.appendChild(row);
+});
+
+/* ── Мастер шагов ── */
+const STEP_NAMES=['УЗКОЕ МЕСТО','ОЦЕНКА ЗВЕНЬЕВ','РЕТРОСПЕКТИВА','БЛАГОДАРНОСТИ','ОЦЕНКА ПЕРИОДА','НАСТРОЙ','ОЖИДАНИЯ'];
+const steps=[...document.querySelectorAll('#view-form .step')];
+let curStep=0;
+const btnBack=document.getElementById('btn-back'),btnNext=document.getElementById('btn-next');
+function showStep(n){
+  curStep=Math.max(0,Math.min(steps.length-1,n));saveDraft();
+  steps.forEach(s=>s.classList.toggle('on',+s.dataset.step===curStep));
+  document.getElementById('step-name').textContent=STEP_NAMES[curStep];
+  document.getElementById('step-num').textContent='ШАГ '+(curStep+1)+' ИЗ '+steps.length;
+  document.getElementById('prog-i').style.width=((curStep+1)/steps.length*100)+'%';
+  btnBack.style.visibility=curStep===0?'hidden':'visible';
+  btnNext.textContent=curStep===steps.length-1?'ОТПРАВИТЬ АНКЕТУ':'ДАЛЕЕ →';
+  document.getElementById('nav-hint').style.visibility=curStep===0?'visible':'hidden';
+  checkStep0();
+  /* последний шаг: отправка возможна только с согласием на обработку ПДн */
+  if(curStep===steps.length-1)btnNext.disabled=!consentCheck.checked;
+  else if(curStep!==0)btnNext.disabled=false;
+  window.scrollTo(0,0);
+}
+/* согласие на обработку ПДн (обязательное для отправки) */
+const consentCheck=document.getElementById('consent-check');
+consentCheck.onchange=()=>{
+  document.getElementById('consent-box').classList.remove('warn');
+  if(curStep===steps.length-1)btnNext.disabled=!consentCheck.checked;
+};
+
+/* ── Черновик анкеты: автосохранение и восстановление ── */
+const DRAFT_KEY='strat_draft_v1';
+let anketaDone=false; /* после отправки черновик больше не сохраняем */
+const gv0=id=>{const e=document.getElementById(id);return e?e.value:'';};
+function draftPayload(){
+  return{curStep,
+    state:JSON.parse(JSON.stringify(state)),
+    fields:{'hyp-text':hypText.value,'r-worry':gv0('r-worry'),
+      'pr-1':gv0('pr-1'),'pr-2':gv0('pr-2'),'pr-3':gv0('pr-3'),
+      'expect-best':gv0('expect-best'),'expect-fear':gv0('expect-fear'),
+      'pct-fun':gv0('pct-fun'),'pct-capf':gv0('pct-capf'),'pct-capp':gv0('pct-capp')}};
+}
+function draftPayloadEmpty(p){
+  const s=p.state||{};
+  if((p.curStep||0)>0)return false;
+  if(s.hypLink||s.hypType||s.hypDir)return false;
+  if((s.ach||[]).some(r=>r.what||r.result)||(s.mis||[]).some(r=>r.what||r.lesson)||(s.grat||[]).some(g=>g.to||g.what||g.why))return false;
+  if(s.period&&s.period.score!=null)return false;
+  if((s.resource||[]).some(v=>v!=null))return false;
+  if(Object.values(s.links||{}).some(a=>a&&(a.skipped||(a.scores||[]).some(v=>v!=null))))return false;
+  if(Object.values(p.fields||{}).some(v=>v&&String(v).trim()))return false;
+  return true;
+}
+function saveDraft(){
+  if(anketaDone)return;
+  let p;
+  try{p=draftPayload()}catch(e){return;}
+  try{
+    if(draftPayloadEmpty(p))localStorage.removeItem(DRAFT_KEY);
+    else localStorage.setItem(DRAFT_KEY,JSON.stringify(p));
+  }catch(e){}
+}
+function restoreDraft(d){
+  const s=d.state;
+  state.hypLink=s.hypLink||null;state.hypType=s.hypType||null;state.hypDir=s.hypDir||null;
+  if(s.links)state.links=s.links;
+  if(s.period)state.period=s.period;
+  if(s.resource)state.resource=s.resource;
+  /* чипы */
+  [['hyp-chips',state.hypLink],['hyp-type',state.hypType],['hyp-dir',state.hypDir]].forEach(([id,v])=>{
+    if(v==null)return;const box=document.getElementById(id);if(!box)return;
+    [...box.children].forEach(c=>c.classList.toggle('on',c.dataset.v===String(v)));
+  });
+  /* оценки звеньев */
+  LINKS.forEach((l,i)=>{
+    const card=linkBlocks.children[i];if(!card)return;
+    const ans=state.links[l.id];if(!ans)return;
+    const skipIn=card.querySelector('.skip input');
+    if(skipIn)skipIn.checked=!!ans.skipped;
+    card.querySelectorAll('div.scale').forEach((sc,qi)=>{
+      const v=(ans.scores||[])[qi];
+      [...sc.children].forEach(c=>c.classList.toggle('on',v!=null&&+c.textContent===v));
+      sc.classList.toggle('off',!!ans.skipped);
+    });
+  });
+  /* повторяющиеся строки (достижения, ошибки, благодарности) */
+  [['ach-list',state.ach,'ach'],['mis-list',state.mis,'mis'],['grat-list',state.grat,'grat']].forEach(([listId,arr,key])=>{
+    const saved=s[key]||[];const listEl=document.getElementById(listId);
+    const add=rowFactory._add&&rowFactory._add[listId];
+    if(!listEl||!add)return;
+    listEl.innerHTML='';arr.length=0;
+    if(saved.length)saved.forEach(it=>add(it));else add();
+  });
+  /* шкалы периода и настроя */
+  if(state.period&&state.period.score!=null)[...perScale.children].forEach(c=>c.classList.toggle('on',+c.textContent===state.period.score));
+  resRows.querySelectorAll('div.scale').forEach((sc,ri)=>{
+    const v=(state.resource||[])[ri];
+    [...sc.children].forEach(c=>c.classList.toggle('on',v!=null&&+c.textContent===v));
+  });
+  /* текстовые поля */
+  if(d.fields)Object.entries(d.fields).forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v;});
+  if(d.curStep>0)curStep=Math.min(d.curStep,steps.length-1);
+  const note=el('div','note draft-note');
+  note.style.cssText='border:1px solid var(--amber);color:var(--amber);padding:8px 12px;border-radius:8px;margin:0 0 12px;font-size:12px';
+  note.textContent='Черновик восстановлен — продолжаем с шага '+(curStep+1)+'. Не забудьте отправить анкету по завершении.';
+  const vf=document.getElementById('view-form');
+  vf.insertBefore(note,vf.firstChild);
+  setTimeout(()=>{if(note.parentNode)note.remove()},12000);
+}
+window.addEventListener('pagehide',saveDraft);
+window.addEventListener('beforeunload',saveDraft);
+document.getElementById('view-form').addEventListener('input',saveDraft);
+btnBack.onclick=()=>showStep(curStep-1);
+btnNext.onclick=()=>{curStep===steps.length-1?submitAnketa():showStep(curStep+1);};
+
+/* Отправка */
+const gv=id=>document.getElementById(id).value.trim();
+const gnum=id=>{const v=document.getElementById(id).value;return v===''?null:Math.max(0,Math.min(100,+v));};
+function submitAnketa(){
+  if(!consentCheck.checked){ /* двойная защита: кнопка заблокирована, но проверяем и здесь */
+    const box=document.getElementById('consent-box');
+    box.classList.add('warn');
+    box.scrollIntoView({behavior:'smooth',block:'center'});
+    consentCheck.focus();
+    return;
+  }
+  localStorage.removeItem(DRAFT_KEY);
+  anketaDone=true;
+  const d=store.load();
+  const sub={
+    id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    ts:new Date().toISOString(),
+    consent:{given:true,at:new Date().toISOString()},
+    hyp:{link:state.hypLink,type:state.hypType,direction:state.hypDir,text:hypText.value.trim()},
+    links:JSON.parse(JSON.stringify(state.links)),
+    retro:{achievements:state.ach.filter(r=>r.what.trim()||r.result.trim()),
+           mistakes:state.mis.filter(r=>r.what.trim()||r.lesson.trim()),
+           worry:gv('r-worry')},
+    grat:state.grat.filter(g=>g.to||g.what.trim()||g.why.trim()),
+    period:{score:state.period.score,
+            reasons:['pr-1','pr-2','pr-3'].map(gv).filter(Boolean)},
+    resource:state.resource.slice(),
+    pct:{fun:gnum('pct-fun'),capFact:gnum('pct-capf'),capPlan:gnum('pct-capp')},
+    expect:{best:gv('expect-best'),fear:gv('expect-fear')}
+  };
+  d.subs.push(sub);
+  if(!store.save(d)){alert('Браузер не смог сохранить ответы (хранилище переполнено). Файл с вашими ответами скачан автоматически — передайте его модератору.');download(sub,'strat-anketa-'+sub.id+'.json','application/json');}
+  const main=document.getElementById('view-form');
+  main.innerHTML='';
+  const s=el('div','panel success');
+  s.innerHTML='<div class="okcircle">✓</div><h1>Спасибо, анкета принята!</h1>'+
+    '<p class="lead" style="margin-top:8px">Ваши ответы сохранены. Нажмите «Посмотреть дашборд» — увидите, во что превращаются ответы участников: пока показываем их на примере демо-компании, ваши оценки уже учтены. А файл со своими ответами скачайте и передайте модератору — он добавит их в общую сводку.</p>';
+  const act=el('div','actions mt16');act.style.justifyContent='center';
+  const dash=el('button','btn btn-p','ПОСМОТРЕТЬ ДАШБОРД');dash.style.width='auto';
+  dash.onclick=()=>location.hash='#/svodka';
+  const dl=el('button','btn btn-o','СКАЧАТЬ МОИ ОТВЕТЫ (JSON)');
+  dl.onclick=()=>download(sub,'strat-anketa-'+sub.id+'.json','application/json');
+  const again=el('button','btn btn-o','ЗАПОЛНИТЬ ЕЩЁ РАЗ');
+  again.onclick=()=>location.reload();
+  act.appendChild(dash);act.appendChild(dl);act.appendChild(again);
+  s.appendChild(act);main.appendChild(s);
+  window.scrollTo(0,0);
+}
+function download(obj,fname,type){
+  const blob=obj instanceof Blob?obj:new Blob([JSON.stringify(obj,null,2)],{type:type||'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+</script>
+<script>
+'use strict';
+/* ═══════════ КУРАТОРСКАЯ ФОРМА «СОСТОЯНИЕ ОТДЕЛА» (лист 4 Excel 4.0) ═══════════ */
+const CUR_LS='strat_curator_v1';
+const EXT_Q=[
+  'Как изменились поведение, запросы или критерии выбора у клиентов?',
+  'Что конкуренты делают сильнее нас, а в чём наше ключевое преимущество?',
+  'Где мы теряем сделки/клиентов или недозарабатываем в воронке/продукте?'
+];
+const CROSS_Q=[
+  'Что смежные отделы делают (или не делают), из-за чего страдают ваши ключевые метрики? (факт + цифра, напр.: «брак 15% на входе при обещанном сроке 3 дня»)',
+  'Какие из ваших планируемых инициатив (блок 04 выше) могут ухудшить работу других отделов или создать им новое ограничение?',
+  'Какие внутренние правила, регламенты, KPI или договорённости мешают вашему отделу сильнее, чем нехватка ресурсов? (ограничения-правила по ТОС)',
+  'Ваша главная метрика (блок 02): как она влияет на систему в целом — на скорость генерации денег компанией (проход), на запасы/зависшие деньги или на операционные затраты? Если метрика улучшает отдел, но не систему — так и напишите.'
+];
+const TRENDS=['↓ падает','→ стабильно','↑ растёт'];
+const GAP_STATUS=['Закрывается внутри отдела','Нужны смежники','Нужно решение на СС'];
+const IMPACT_LEVEL=['Локально (по отделу)','На смежные звенья','На всю систему'];
+
+const curStore={
+  load(){try{return JSON.parse(localStorage.getItem(CUR_LS))||{forms:[]}}catch(e){return{forms:[]}}},
+  save(d){try{localStorage.setItem(CUR_LS,JSON.stringify(d));return true}catch(e){return false}}
+};
+const cur={editingId:null,dept:'',person:'',
+  ext:EXT_Q.map(()=>({facts:'',risk:''})),
+  metrics:[],problems:[],growth:[],
+  cross:CROSS_Q.map(()=>({answer:''}))};
+
+/* даталист отделов из звеньев анкеты */
+document.getElementById('dept-list').innerHTML=LINKS.map(l=>'<option value="'+esc(l.name)+'">').join('');
+const curDept=document.getElementById('cur-dept'),curPerson=document.getElementById('cur-person');
+curDept.addEventListener('input',()=>cur.dept=curDept.value);
+curPerson.addEventListener('input',()=>cur.person=curPerson.value);
+
+/* универсальный рендер поля внутри mrow */
+function curField(item,f){
+  let inp;
+  if(f.type==='select'){
+    inp=document.createElement('select');
+    inp.innerHTML='<option value="">'+esc(f.ph)+'</option>'+f.options.map(o=>'<option>'+esc(o)+'</option>').join('');
+    inp.value=item[f.k]||'';inp.onchange=()=>{item[f.k]=inp.value;};
+  }else if(f.type==='number'){
+    inp=document.createElement('input');inp.type='number';inp.step='any';inp.placeholder=f.ph;
+    inp.value=item[f.k]==null?'':item[f.k];inp.oninput=()=>{item[f.k]=inp.value===''?null:+inp.value;if(f.onnum)f.onnum();};
+  }else{
+    inp=document.createElement('textarea');inp.rows=f.rows||1;inp.placeholder=f.ph||'';
+    inp.value=item[f.k]||'';inp.addEventListener('input',()=>item[f.k]=inp.value);
+  }
+  return inp;
+}
+function curRow(listEl,arr,fields,onRemove){
+  const item={};fields.forEach(f=>item[f.k]=f.type==='select'?'':'');
+  arr.push(item);
+  const row=el('div','mrow');
+  const rm=el('button','rm','✕');rm.type='button';rm.title='Удалить';
+  rm.onclick=()=>{const i=arr.indexOf(item);if(i>-1)arr.splice(i,1);row.remove();if(onRemove)onRemove();};
+  row.appendChild(rm);
+  fields.forEach(f=>row.appendChild(curField(item,f)));
+  listEl.appendChild(row);
+  return{item,row};
+}
+
+/* Блок 01: внешний контур — фиксированные вопросы */
+const extList=document.getElementById('ext-list');
+EXT_Q.forEach((q,i)=>{
+  const row=el('div','mrow');
+  row.appendChild(el('div','fixedq',esc(q)));
+  const f1=curField(cur.ext[i],{k:'facts',ph:'Факты и наблюдения отдела',rows:2});
+  const f2=curField(cur.ext[i],{k:'risk',ph:'Риск / возможность для обсуждения на СС',rows:1});
+  row.appendChild(f1);row.appendChild(f2);
+  extList.appendChild(row);
+});
+
+/* Блок 02: метрики с авторасчётом разрыва */
+const metList=document.getElementById('met-list'),metAdd=document.getElementById('met-add');
+function metRecalc(item,row){
+  const p=item.plan,f=item.fact;
+  const gap=(p!=null&&f!=null)?f-p:null;
+  const pct=(p!=null&&f!=null&&p!==0)?f/p*100:(p===0&&f!=null&&f===0?100:null);
+  const gEl=row.querySelector('.gapcalc');
+  const minBetter=(item.dir==='меньше = лучше');
+  const gc=v=>{if(v==null||v===0)return 'var(--dim)';return(minBetter?v>0:v<0)?'var(--mint)':'var(--red)';};
+  gEl.innerHTML='Разрыв (Факт − План): <b style="color:'+gc(gap)+'">'+(gap==null?'—':(gap>0?'+':'')+gap)+'</b>'+
+    '&nbsp;&nbsp;·&nbsp;&nbsp;% плана: <b style="color:'+gc(gap)+'">'+(pct==null?'—':pct.toFixed(0)+'%')+'</b>';
+}
+function addMetric(prefill){
+  if(cur.metrics.length>=5){metAdd.disabled=true;return;}
+  const {item,row}=curRow(metList,cur.metrics,[
+    {k:'name',ph:'Метрика (ед. изм.), напр.: «Отгрузка, шт/мес»',rows:1},
+    {k:'plan',type:'number',ph:'План / Цель'},
+    {k:'fact',type:'number',ph:'Факт'},
+    {k:'trend',type:'select',ph:'Тренд за 6 мес…',options:TRENDS},
+    {k:'status',type:'select',ph:'Статус разрыва…',options:GAP_STATUS},
+    {k:'dir',type:'select',ph:'Направление метрики…',options:['больше = лучше','меньше = лучше']},
+    {k:'hypothesis',ph:'Гипотеза причины разрыва (версия отдела)',rows:1},
+    {k:'question',ph:'Вопрос / развилка для СС',rows:1}
+  ],()=>{metAdd.disabled=cur.metrics.length>=5;});
+  /* поля план/факт в одну строку + блок авторасчёта */
+  const g=el('div','gapcalc','Разрыв (Факт − План): <b>—</b>&nbsp;&nbsp;·&nbsp;&nbsp;% плана: <b>—</b>');
+  const nameInp=row.children[1],planInp=row.children[2],factInp=row.children[3];
+  const wrap=el('div');wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;';
+  wrap.appendChild(planInp);wrap.appendChild(factInp);
+  row.insertBefore(g,row.children[2]?row.children[2]:null);
+  row.insertBefore(wrap,g);
+  nameInp.style.width='calc(100% - 24px)';
+  const rec=()=>metRecalc(item,row);
+  planInp.oninput=()=>{item.plan=planInp.value===''?null:+planInp.value;rec();};
+  factInp.oninput=()=>{item.fact=factInp.value===''?null:+factInp.value;rec();};
+  if(prefill){Object.assign(item,prefill);
+    nameInp.value=item.name||'';planInp.value=item.plan==null?'':item.plan;factInp.value=item.fact==null?'':item.fact;
+    [...row.querySelectorAll('select')].forEach((s,si)=>{s.value=(si===0?item.trend:si===1?item.status:item.dir)||'';});
+    row.querySelectorAll('textarea').forEach((t,ti)=>{t.value=ti===0?(item.hypothesis||''):(item.question||'');});
+    rec();}
+}
+metAdd.onclick=()=>{addMetric();metAdd.disabled=cur.metrics.length>=5;};
+
+/* Блок 03: проблемы */
+const probList=document.getElementById('prob-list'),probAdd=document.getElementById('prob-add');
+function addProblem(prefill){
+  if(cur.problems.length>=5){probAdd.disabled=true;return;}
+  const {item,row}=curRow(probList,cur.problems,[
+    {k:'desc',ph:'Проблема и цена влияния (₽, % или часы). Стандарт: ФАКТ + измерение + период. Эталон: «Брак 15% на входе при обещанном сроке 3 дня, второй квартал подряд»',rows:2},
+    {k:'level',type:'select',ph:'Уровень влияния…',options:IMPACT_LEVEL},
+    {k:'causes',ph:'Прогноз причин (версия отдела)',rows:1},
+    {k:'adjacent',ph:'Возможные смежные причины и риски',rows:1},
+    {k:'sol1',ph:'Вариант решения 1 — эксплуатация/подчинение: без бюджета, до 2 недель',rows:2},
+    {k:'sol2',ph:'Вариант решения 2 — расширение: ресурсный проект, 3–6 месяцев',rows:2},
+    {k:'compare',ph:'Сравнение вариантов',rows:1}
+  ],()=>{probAdd.disabled=cur.problems.length>=5;});
+  row.querySelector('textarea').style.width='calc(100% - 24px)';
+  if(prefill){Object.assign(item,prefill);
+    const tas=[item.desc,item.causes,item.adjacent,item.sol1,item.sol2,item.compare];
+    row.querySelectorAll('textarea').forEach((t,ti)=>t.value=tas[ti]||'');
+    row.querySelector('select').value=item.level||'';}
+}
+probAdd.onclick=()=>{addProblem();probAdd.disabled=cur.problems.length>=5;};
+
+/* Блок 04: инициативы */
+const growList=document.getElementById('grow-list'),growAdd=document.getElementById('grow-add');
+function addGrowth(prefill){
+  if(cur.growth.length>=5){growAdd.disabled=true;return;}
+  const {item,row}=curRow(growList,cur.growth,[
+    {k:'initiative',ph:'Инициатива / точка роста',rows:1},
+    {k:'effect',ph:'Ожидаемый эффект на метрику (₽ / % / время)',rows:1},
+    {k:'resources',ph:'Необходимые ресурсы и риски',rows:1},
+    {k:'decision',ph:'Какое решение нужно принять на СС',rows:1},
+    {k:'direction',type:'select',ph:'Стратегическое направление…',options:DIRS.concat(['Другое'])},
+    {k:'barriers',ph:'Барьеры и запрос к компании (что помешает? что нужно от ГД/собственника/смежников?)',rows:2}
+  ],()=>{growAdd.disabled=cur.growth.length>=5;});
+  row.querySelector('textarea').style.width='calc(100% - 24px)';
+  if(prefill){Object.assign(item,prefill);
+    const tas=[item.initiative,item.effect,item.resources,item.decision,item.barriers];
+    row.querySelectorAll('textarea').forEach((t,ti)=>t.value=tas[ti]||'');
+    row.querySelector('select').value=item.direction||'';}
+}
+growAdd.onclick=()=>{addGrowth();growAdd.disabled=cur.growth.length>=5;};
+
+/* Блок 05: кросс-функциональный контур — фиксированные вопросы */
+const crossList=document.getElementById('cross-list');
+CROSS_Q.forEach((q,i)=>{
+  const row=el('div','mrow');
+  row.appendChild(el('div','fixedq',esc(q)));
+  row.appendChild(curField(cur.cross[i],{k:'answer',ph:'Факты и ответ отдела',rows:2}));
+  crossList.appendChild(row);
+});
+
+/* Сохранение */
+function curCollect(){
+  return{
+    id:cur.editingId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),
+    ts:new Date().toISOString(),
+    dept:cur.dept.trim(),curator:cur.person.trim(),
+    ext:cur.ext.map(e=>({facts:e.facts.trim(),risk:e.risk.trim()})),
+    metrics:cur.metrics.filter(m=>m.name.trim()||m.plan!=null||m.fact!=null)
+      .map(m=>({name:m.name.trim(),plan:m.plan,fact:m.fact,trend:m.trend||'',status:m.status||'',dir:m.dir||'',hypothesis:(m.hypothesis||'').trim(),question:(m.question||'').trim()})),
+    problems:cur.problems.filter(p=>p.desc.trim())
+      .map(p=>({desc:p.desc.trim(),level:p.level||'',causes:(p.causes||'').trim(),adjacent:(p.adjacent||'').trim(),sol1:(p.sol1||'').trim(),sol2:(p.sol2||'').trim(),compare:(p.compare||'').trim()})),
+    growth:cur.growth.filter(g=>g.initiative.trim())
+      .map(g=>({initiative:g.initiative.trim(),effect:(g.effect||'').trim(),resources:(g.resources||'').trim(),decision:(g.decision||'').trim(),direction:g.direction||'',barriers:(g.barriers||'').trim()})),
+    cross:cur.cross.map(c=>({answer:(c.answer||'').trim()}))
+  };
+}
+document.getElementById('cur-save').onclick=()=>{
+  const st=document.getElementById('cur-status');
+  if(!cur.dept.trim()||!cur.person.trim()){st.textContent='Заполните обязательные поля: отдел и куратор.';st.style.color='var(--red)';return;}
+  if(!document.getElementById('cur-consent-check').checked){
+    const cb=document.getElementById('cur-consent-box');
+    cb.classList.add('warn');cb.scrollIntoView({behavior:'smooth',block:'center'});
+    st.textContent='Для сохранения нужно согласие на обработку персональных данных.';st.style.color='var(--red)';return;}
+  const form=curCollect();
+  const d=curStore.load();
+  const i=d.forms.findIndex(f=>f.id===form.id);
+  if(i>-1){d.forms[i]=form;st.textContent='Форма «'+form.dept+'» обновлена ('+new Date(form.ts).toLocaleString('ru-RU')+').';}
+  else{d.forms.push(form);st.textContent='Форма «'+form.dept+'» сохранена. Не забудьте передать файл модератору кнопкой «Файл» ниже.';}
+  cur.editingId=form.id;
+  if(!curStore.save(d)){st.textContent='Браузер не сохранил форму (хранилище переполнено). Скачайте файл кнопкой «Файл» ниже и отправьте модератору.';st.style.color='var(--red)';renderCurForms();return;}
+  st.style.color='var(--mint)';
+  renderCurForms();
+};
+
+/* Список сохранённых форм */
+function renderCurForms(){
+  const host=document.getElementById('cur-forms');
+  const d=curStore.load();
+  if(!d.forms.length){host.innerHTML='<p class="note">Пока нет сохранённых форм.</p>';return;}
+  host.innerHTML='';
+  d.forms.slice().reverse().forEach(f=>{
+    const card=el('div','formcard');
+    const info=el('div');
+    info.innerHTML='<div class="dname">'+esc(f.dept)+' — '+esc(f.curator)+'</div>'+
+      '<div class="dmeta">'+new Date(f.ts).toLocaleString('ru-RU')+' · '+f.metrics.length+' метрик · '+f.problems.length+' проблем · '+f.growth.length+' инициатив</div>';
+    const acts=el('div','acts');
+    const bLoad=el('button','btn btn-o','В ФОРМУ');bLoad.onclick=()=>curLoadForm(f.id);
+    const bFile=el('button','btn btn-o','ФАЙЛ');bFile.onclick=()=>download({meta:{app:'stratsessiya-curator',version:'1',form:'Состояние отдела'},form:f},'strat-otdel-'+f.dept.replace(/\s+/g,'_')+'-'+f.id+'.json','application/json');
+    const bDel=el('button','btn btn-o','УД.');bDel.style.borderColor='#f8717155';bDel.style.color='var(--red)';
+    bDel.onclick=()=>{if(!confirm('Удалить форму «'+f.dept+'»?'))return;const dd=curStore.load();dd.forms=dd.forms.filter(x=>x.id!==f.id);curStore.save(dd);renderCurForms();};
+    acts.appendChild(bLoad);acts.appendChild(bFile);acts.appendChild(bDel);
+    card.appendChild(info);card.appendChild(acts);
+    host.appendChild(card);
+  });
+}
+function curLoadForm(id){
+  const f=curStore.load().forms.find(x=>x.id===id);if(!f)return;
+  cur.editingId=f.id;cur.dept=f.dept;cur.person=f.curator;
+  curDept.value=f.dept;curPerson.value=f.curator;
+  /* внешний контур */
+  (f.ext||[]).forEach((e,i)=>{if(cur.ext[i]){cur.ext[i].facts=e.facts||'';cur.ext[i].risk=e.risk||'';}});
+  extList.querySelectorAll('.mrow').forEach((r,i)=>{const tas=r.querySelectorAll('textarea');if(tas[0])tas[0].value=cur.ext[i].facts;if(tas[1])tas[1].value=cur.ext[i].risk;});
+  /* динамические блоки */
+  metList.innerHTML='';cur.metrics.length=0;metAdd.disabled=false;
+  (f.metrics||[]).forEach(m=>addMetric(m));
+  metAdd.disabled=cur.metrics.length>=5;
+  probList.innerHTML='';cur.problems.length=0;probAdd.disabled=false;
+  (f.problems||[]).forEach(p=>addProblem(p));
+  probAdd.disabled=cur.problems.length>=5;
+  growList.innerHTML='';cur.growth.length=0;growAdd.disabled=false;
+  (f.growth||[]).forEach(g=>addGrowth(g));
+  growAdd.disabled=cur.growth.length>=5;
+  /* кросс-контур */
+  (f.cross||[]).forEach((c,i)=>{if(cur.cross[i]){cur.cross[i].answer=c.answer||'';}});
+  crossList.querySelectorAll('.mrow').forEach((r,i)=>{const t=r.querySelector('textarea');if(t)t.value=cur.cross[i].answer;});
+  document.getElementById('cur-status').textContent='Загружена форма «'+f.dept+'» — редактируйте и сохраните.';
+  window.scrollTo(0,0);
+}
+
+/* Экспорт / импорт / очистка */
+document.getElementById('cur-exp').onclick=()=>{
+  const d=curStore.load();
+  download({meta:{app:'stratsessiya-curator',version:'1',form:'Состояние отдела',exportedAt:new Date().toISOString()},forms:d.forms},
+    'stratsessiya-otdely-'+new Date().toISOString().slice(0,10)+'.json','application/json');
+};
+document.getElementById('cur-imp-btn').onclick=()=>document.getElementById('cur-imp-file').click();
+document.getElementById('cur-imp-file').addEventListener('change',e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  const d=curStore.load();const ids=new Set(d.forms.map(f=>f.id));
+  let added=0,done=0;
+  files.forEach(f=>{
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const data=JSON.parse(rd.result);
+        const forms=Array.isArray(data)?data:(data.forms||(data.form?[data.form]:[]));
+        forms.forEach(x=>{if(x&&x.dept&&x.curator&&!ids.has(x.id)){d.forms.push(x);ids.add(x.id);added++;}});
+      }catch(err){alert('Не удалось импортировать '+f.name+': '+err.message);}
+      if(++done===files.length){
+        curStore.save(d);
+        document.getElementById('cur-imp-status').textContent='Импортировано форм: '+added+' (всего '+d.forms.length+')';
+        renderCurForms();
+      }
+    };
+    rd.readAsText(f);
+  });
+  e.target.value='';
+});
+document.getElementById('cur-clear').onclick=()=>{
+  if(!confirm('Удалить ВСЕ формы отделов из этого браузера?'))return;
+  localStorage.removeItem(CUR_LS);renderCurForms();
+  document.getElementById('cur-imp-status').textContent='Формы очищены.';
+};
+
+/* стартовые строки */
+for(let i=0;i<3;i++)addMetric();
+for(let i=0;i<2;i++)addProblem();
+addGrowth();
+renderCurForms();
+</script>
+<script>
+/* ═══════════ ДАШБОРД ═══════════ */
+function aggregate(subs){
+  const perLink=LINKS.map(l=>{
+    const comps=Q.map(()=>[]);
+    subs.forEach(s=>{
+      const blk=s.links&&s.links[l.id];
+      if(!blk||blk.skipped)return;
+      (blk.scores||[]).forEach((v,qi)=>{if(v!=null)comps[qi].push(eff(v,qi));});
+    });
+    const vals=comps.map(c=>mean(c)==null?null:mean(c)*10);
+    const rated=vals.filter(v=>v!=null);
+    const m=rated.length?mean(rated):null;
+    const allEff=[];comps.forEach(c=>allEff.push(...c));
+    const st=statusOf(m);
+    return{id:l.id,name:l.name,comps,vals,mean:m,sigma:std(allEff)/10,status:st?st[0]:'—',tagCls:st?st[1]:'t-ok'};
+  });
+  const ranked=perLink.filter(l=>l.mean!=null).sort((a,b)=>a.mean-b.mean);
+  const weak=ranked.length?ranked[0]:null;
+
+  const hyps=subs.filter(s=>s.hyp&&(s.hyp.link||s.hyp.text)).map(s=>{
+    const linkObj=LINKS.find(l=>l.id===s.hyp.link);
+    return{link:linkObj?linkObj.name:'—',type:s.hyp.type||null,direction:s.hyp.direction||null,text:s.hyp.text||''};
+  });
+  const typeTally={};hyps.forEach(h=>{if(h.type)typeTally[h.type]=(typeTally[h.type]||0)+1;});
+  const perScores=subs.map(s=>s.period&&s.period.score).filter(v=>v!=null);
+  const reasons=subs.map(s=>s.period&&s.period.reasons).filter(r=>r&&r.some(x=>x));
+  const retro={ach:[],mis:[],worry:[]};
+  subs.forEach(s=>{
+    if(!s.retro)return;
+    (s.retro.achievements||[]).forEach(a=>{if(a.what)retro.ach.push(a);});
+    (s.retro.mistakes||[]).forEach(m2=>{if(m2.what)retro.mis.push(m2);});
+    if(s.retro.worry)retro.worry.push(s.retro.worry);
+  });
+  const grats=[];subs.forEach(s=>{(s.grat||[]).forEach(g=>{if(g.to)grats.push(g);});});
+  const expects={best:[],fear:[]};
+  subs.forEach(s=>{if(!s.expect)return;if(s.expect.best)expects.best.push(s.expect.best);if(s.expect.fear)expects.fear.push(s.expect.fear);});
+  const resource=RESOURCE.map((label,ri)=>{
+    const vs=subs.map(s=>s.resource?s.resource[ri]:null).filter(v=>v!=null);
+    return{label,mean:vs.length?mean(vs)*10:null,n:vs.length};
+  });
+  const pcts=[['fun','% задач в удовольствие'],['capFact','% времени на стратегию — факт'],['capPlan','% времени на стратегию — готовы']]
+    .map(([k,label])=>{const vs=subs.map(s=>s.pct?s.pct[k]:null).filter(v=>v!=null);
+      return{label,mean:vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null,n:vs.length};});
+  return{n:subs.length,perLink,ranked,weak,hyps,typeTally,
+    perScoreMean:perScores.length?mean(perScores):null,reasons,retro,grats,expects,resource,pcts};
+}
+
+function barRow(label,val,extra){
+  const c=colorOf(val);
+  return '<div class="qrow" style="margin-bottom:8px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
+    '<span class="qlabel" style="margin:0">'+label+'</span>'+
+    '<span class="mono" style="font-size:11px;font-weight:800;color:'+c+'">'+fmt(val,0)+'</span></div>'+
+    '<div class="bar" style="margin-top:4px"><i style="width:'+(val==null?0:val.toFixed(0))+'%;background:'+c+'"></i></div>'+
+    (extra||'')+'</div>';
+}
+
+/* ── Табло звеньев + детализация причин ── */
+let selLinkId=null; /* звено, выбранное на табло */
+
+function spark(vals,color){ /* мини-график профиля звена */
+  const v=vals.filter(x=>x!=null);
+  if(v.length<2)return '<svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="0,12 60,12" fill="none" stroke="'+color+'" stroke-width="2" opacity=".35"/></svg>';
+  const mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1;
+  const pts=v.map((x,i)=>(i/(v.length-1)*60).toFixed(1)+','+(20-((x-mn)/rg)*16).toFixed(1)).join(' ');
+  return '<svg viewBox="0 0 60 24" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+function curFormFor(forms,name){
+  const n=String(name).trim().toLowerCase();
+  return forms.find(f=>f.dept&&String(f.dept).trim().toLowerCase()===n)||null;
+}
+
+function renderLinkDetail(a,formsCur){
+  const host=document.getElementById('link-detail');
+  const l=a.perLink.find(x=>x.id===selLinkId);
+  if(!l||l.mean==null){host.innerHTML='';return;}
+  const f=curFormFor(formsCur,l.name);
+  let h='<div class="panel">'+
+    '<div class="dhead"><div><div class="dname" style="font-size:16px">'+esc(l.name)+' — почему такой статус</div>'+
+    '<div class="dmeta">'+(f?'куратор: '+esc(f.curator)+' · ':'форма отдела не заполнена · ')+
+    'разброс мнений σ='+l.sigma.toFixed(1)+(l.sigma>=0.25?' — команда спорит':'')+'</div></div>'+
+    '<span class="tag '+l.tagCls+'">'+l.status+'</span></div>';
+
+  h+='<div class="detsec"><p class="minihead">Оценки по вопросам анкеты (0–100)</p>';
+  l.vals.forEach((v,qi)=>{h+=barRow(esc(Q[qi]),v);});
+  h+='</div>';
+
+  h+='<div class="detsec"><p class="minihead">Разрывы план–факт · форма «Состояние отдела»</p>';
+  if(f&&f.metrics&&f.metrics.length){
+    f.metrics.forEach(m=>{
+      const gap=(m.plan!=null&&m.fact!=null)?m.fact-m.plan:null;
+      const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
+      const minBetter=m.dir==='меньше = лучше';
+      const gc=gap==null||gap===0?'var(--dim)':(minBetter?gap>0:gap<0)?'var(--mint)':'var(--red)';
+      const gapTxt=gap==null?'—':((gap>0?'+':'')+Math.round(gap*10)/10);
+      h+='<div class="gapline"><span style="flex-basis:100%"><b>'+esc(m.name)+'</b>'+(pct!=null?' · '+pct+'% плана':'')+'</span>'+
+        (gap!=null?'<span>разрыв <b style="color:'+gc+'">'+gapTxt+'</b></span>':'')+
+        (m.hypothesis?'<span style="flex-basis:100%">версия отдела: '+esc(m.hypothesis)+'</span>':'')+
+        (m.question?'<span style="flex-basis:100%">вопрос на СС: '+esc(m.question)+'</span>':'')+'</div>';
+    });
+  }else h+='<p class="note">Форма отдела не заполнена — попросите куратора заполнить страницу «ОТДЕЛ»: разрывы и версии причин появятся здесь автоматически.</p>';
+  h+='</div>';
+
+  h+='<div class="detsec" id="det-problems"><p class="minihead">Проблемы отдела и варианты решений</p>';
+  if(f&&f.problems&&f.problems.length){
+    f.problems.forEach(p=>{
+      h+='<div class="textitem '+(p.level==='На всю систему'?'fear':'')+'"><b>'+esc(p.desc)+'</b>'+
+        (p.level?' <span class="dmeta">'+esc(p.level)+'</span>':'')+
+        (p.causes?'<br>Причины (версия отдела): '+esc(p.causes):'')+
+        (p.adjacent?'<br>Смежные причины: '+esc(p.adjacent):'')+
+        (p.sol1?'<br><b style="color:var(--mint)">1.</b> '+esc(p.sol1):'')+
+        (p.sol2?'<br><b style="color:var(--cyan)">2.</b> '+esc(p.sol2):'')+
+        (p.compare?'<br>Сравнение: '+esc(p.compare):'')+'</div>';
+    });
+  }else h+='<p class="note">Проблемы не внесены.</p>';
+  h+='</div>';
+
+  const hy=a.hyps.filter(x=>x.link===l.name&&x.text);
+  h+='<div class="detsec"><p class="minihead">Что говорят участники об этом звене</p>';
+  if(hy.length)hy.forEach(x=>{h+='<div class="textitem">'+esc(x.text)+'</div>';});
+  else h+='<p class="note">По этому звену гипотез участников нет.</p>';
+  h+='</div>';
+
+  if(f&&f.cross&&f.cross.some(c=>c.answer)){
+    h+='<div class="detsec"><p class="minihead">Кросс-функциональный контур · ответы отдела</p>';
+    f.cross.forEach((c,i)=>{if(c.answer)h+='<div class="textitem"><b>'+esc(CROSS_Q[i])+'</b><br>'+esc(c.answer)+'</div>';});
+    h+='</div>';
+  }
+  h+='</div>';
+  host.innerHTML=h;
+}
+
+function renderDash(){
+  const host=document.getElementById('dash-body');
+  const realSubs=store.load().subs;
+  const demoOn=!window.SESSION_DATA&&realSubs.length<DEMO_MIN;
+  const subs=demoOn?DEMO_SUBS:realSubs;
+  const a=aggregate(subs);
+  if(!a.n){host.innerHTML='<div class="panel"><p class="note">Пока нет ни одной анкеты.</p></div>';return;}
+  let h='';
+  if(demoOn)h+='<div class="panel" style="border-color:#fbbf2455;background:#fbbf240a">'+
+    '<p class="note" style="color:var(--amber);margin:0">⚠ ДЕМО-РЕЖИМ: показаны синтетические данные компании-примера. '+
+    'Дашборд станет живым после '+DEMO_MIN+' реальных анкет (сейчас '+realSubs.length+'). Демо-данные не попадают в выгрузку.</p></div>';
+
+  /* Сводная статистика */
+  h+='<div class="grid3" style="grid-template-columns:repeat(4,1fr)">';
+  h+='<div class="stat"><div class="v">'+a.n+'</div><div class="l">анкет</div></div>';
+  h+='<div class="stat"><div class="v">'+(a.perScoreMean!=null?fmt(a.perScoreMean,1):'—')+'</div><div class="l">оценка периода (ср.)</div><div class="d">средний балл из анкет · шкала 1–10 (шаг 05)</div></div>';
+  h+='<div class="stat"><div class="v" style="font-size:13px;line-height:1.6">'+(a.weak?esc(a.weak.name):'—')+'</div><div class="l">кандидат в ограничения</div><div class="d">минимальный балл среди звеньев</div></div>';
+  h+='<div class="stat"><div class="v">'+(a.weak?fmt(a.weak.mean,0):'—')+'</div><div class="l">его балл (0–100)</div><div class="d">среднее по 6 вопросам анкеты · выше = здоровее</div></div>';
+  h+='</div>';
+
+  /* Табло звеньев: карточки с графиком, статусом и куратором; клик → детализация причин */
+  const formsCur=demoOn?DEMO_CUR:curStore.load().forms;
+  h+='<div class="panel"><p class="minihead" style="margin-bottom:10px">Табло звеньев · клик по окну — детализация: почему так</p><div class="linkgrid">';
+  a.ranked.forEach((l,li)=>{
+    const f=curFormFor(formsCur,l.name);
+    const cls=l.mean<45?'crit':l.mean<65?'watch':'ok';
+    const pf=f&&f.metrics&&f.metrics.length?
+      Math.round(f.metrics.reduce((s,m)=>s+((m.plan>0&&m.fact!=null)?m.fact/m.plan*100:0),0)/f.metrics.length):null;
+    h+='<div class="lcard '+cls+(selLinkId===l.id?' sel':'')+'" data-link="'+l.id+'">'+
+      '<div class="lc-top"><div><div class="lc-id">0'+(li+1)+'</div>'+
+      '<div class="lc-name">'+esc(l.name)+'</div>'+
+      '<div class="lc-cur">'+(f?'куратор: '+esc(f.curator):'форма отдела не заполнена')+'</div></div>'+
+      '<span class="tag '+l.tagCls+'">'+l.status+'</span></div>'+
+      '<div class="lc-body"><div class="lc-score" style="color:'+colorOf(l.mean)+'">'+fmt(l.mean,0)+'</div>'+
+      '<div class="lc-spark">'+spark(l.vals,colorOf(l.mean))+'</div></div>'+
+      '<div class="lc-kv"><span>σ <b>'+l.sigma.toFixed(1)+'</b></span>'+
+      (pf!=null?'<span>П/Ф <b>'+pf+'%</b></span>':'')+
+      (f&&f.problems&&f.problems.length?'<span class="lc-prob" data-link="'+l.id+'" title="показать проблемы и варианты решений">проблем <b>'+f.problems.length+'</b> ↓</span>':'')+'</div>'+
+      (a.weak&&a.weak.id===l.id?'<div class="lc-flag">ОГРАНИЧЕНИЕ СИСТЕМЫ</div>':'')+
+      '</div>';
+  });
+  h+='</div><p class="note" style="margin:10px 0 0">Балл — средняя оценка звена по анкете (0–100), график — её профиль по вопросам. '+
+    'σ — разброс оценок участников этого звена (σ≥0,25 — команда спорит: покажите разброс на сессии, спор оценок — сам по себе данные). '+
+    'П/Ф — средний процент выполнения плана по форме отдела; выше 100% — план перевыполнен в среднем. '+
+    '«проблем N» — проблемы из кураторской формы «Состояние отдела», по клику открывается их описание и варианты решений. '+
+    'По ТОС фокус — одно звено, а не «всё сразу».</p></div>';
+
+  /* Гипотезы */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Гипотезы об узком месте</h2>';
+  const tt=a.typeTally;
+  if(Object.keys(tt).length){
+    h+='<div class="chips">'+Object.keys(TYPES).filter(k=>tt[k]).map(k=>'<span class="chip on" style="cursor:default">'+esc(TYPES[k])+' · '+tt[k]+'</span>').join('')+'</div>';
+  }
+  if(a.hyps.length)a.hyps.forEach(x=>{
+    const tags=[x.link,x.type?TYPES[x.type]:null,x.direction].filter(Boolean)
+      .map(t=>'<span class="dmeta" style="border:1px solid var(--line);border-radius:3px;padding:1px 6px">'+esc(t)+'</span>').join(' ');
+    h+='<div class="textitem"><div style="margin-bottom:4px">'+tags+'</div>'+esc(x.text)+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Почему не 10 */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Почему не 10? Причины по оценке периода</h2>';
+  if(a.reasons.length)a.reasons.forEach(r=>{
+    h+='<div class="textitem">'+r.filter(Boolean).map(x=>'• '+esc(x)).join('<br>')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Настрой + проценты */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Настрой команды перед сессией</h2>';
+  a.resource.forEach(r=>{if(r.n)h+=barRow(esc(r.label),r.mean);});
+  h+='<div class="grid3" style="margin-top:12px">';
+  a.pcts.forEach(p=>{h+='<div class="stat"><div class="v">'+(p.mean!=null?p.mean.toFixed(0)+'%':'—')+'</div><div class="l">'+esc(p.label)+'</div></div>';});
+  h+='</div></div>';
+
+  /* Ретроспектива */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Ретроспектива периода</h2>';
+  h+='<h3 class="sub">Достижения и прорывы</h3>';
+  if(a.retro.ach.length)a.retro.ach.forEach(x=>{
+    h+='<div class="textitem warn"><b>'+esc(x.what)+'</b>'+(x.result?'<br>'+esc(x.result):'')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='<h3 class="sub">Ошибки и уроки</h3>';
+  if(a.retro.mis.length)a.retro.mis.forEach(x=>{
+    h+='<div class="textitem"><b>'+esc(x.what)+'</b>'+(x.lesson?'<br>Вывод: '+esc(x.lesson):'')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='<h3 class="sub">Что беспокоит</h3>';
+  if(a.retro.worry.length)a.retro.worry.forEach(x=>{h+='<div class="textitem fear">'+esc(x)+'</div>';});
+  else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Благодарности */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Благодарности <span class="dmeta">только для модератора</span></h2>';
+  if(a.grats.length)a.grats.forEach(g=>{
+    h+='<div class="textitem warn"><i>'+esc(g.to)+'</i> — '+esc(g.what||'')+(g.why?'<br>Условие успеха: '+esc(g.why):'')+'</div>';
+  });else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  /* Ожидания и страхи */
+  h+='<div class="panel"><h2 style="margin-bottom:10px">Ожидания от сессии</h2>';
+  h+='<h3 class="sub">Лучший результат</h3>';
+  if(a.expects.best.length)a.expects.best.forEach(x=>{h+='<div class="textitem warn">'+esc(x)+'</div>';});
+  else h+='<p class="note">Пока пусто.</p>';
+  h+='<h3 class="sub">Главные страхи</h3>';
+  if(a.expects.fear.length)a.expects.fear.forEach(x=>{h+='<div class="textitem fear">'+esc(x)+'</div>';});
+  else h+='<p class="note">Пока пусто.</p>';
+  h+='</div>';
+
+  h+='<p class="note">Все ответы анонимны; данные лежат в браузере участника и у модератора. '+
+    (demoOn?'Выгрузка содержит только реальные анкеты — сейчас их '+realSubs.length+'.':'')+'</p>';
+  host.innerHTML=h;
+  /* клик по окну звена → выбор + детализация причин */
+  if(!selLinkId||!a.ranked.some(l=>l.id===selLinkId))selLinkId=a.weak?a.weak.id:(a.ranked[0]?a.ranked[0].id:null);
+  host.querySelectorAll('.lcard').forEach(c=>{
+    c.onclick=()=>{selLinkId=c.dataset.link;
+      host.querySelectorAll('.lcard').forEach(x=>x.classList.toggle('sel',x.dataset.link===selLinkId));
+      renderLinkDetail(a,formsCur);};
+  });
+  /* клик по «проблем N» → выбор звена + скролл к разделу проблем */
+  host.querySelectorAll('.lc-prob').forEach(sp=>{
+    sp.onclick=(e)=>{e.stopPropagation();selLinkId=sp.dataset.link;
+      host.querySelectorAll('.lcard').forEach(x=>x.classList.toggle('sel',x.dataset.link===selLinkId));
+      renderLinkDetail(a,formsCur);
+      const det=document.getElementById('det-problems');
+      if(det)det.scrollIntoView({behavior:'smooth',block:'start'});};
+  });
+  renderLinkDetail(a,formsCur);
+}
+
+/* ── Экспорт / импорт / очистка ── */
+document.getElementById('exp-json').onclick=()=>{
+  const payload={meta:{app:'stratsessiya-test',version:VERSION,exportedAt:new Date().toISOString(),
+    links:LINKS,questions:Q,scale:'1..10',reverseIndices:REV,
+    normalization:'mean(effective scores)*10',thresholds:{constraint:45,watch:65},sigmaFlag:0.25,
+    types:TYPES,directions:DIRS,resource:RESOURCE},
+    submissions:store.load().subs};
+  download(payload,'stratsessiya-export-'+new Date().toISOString().slice(0,10)+'.json','application/json');
+};
+document.getElementById('exp-csv').onclick=()=>{
+  const subs=store.load().subs;
+  const rows=[['id','ts','link','link_name',...Q.map((q,qi)=>'q'+(qi+1)+(REV.includes(qi)?'_rev':'')),'composite_0_100']];
+  subs.forEach(s=>LINKS.forEach(l=>{
+    const blk=s.links&&s.links[l.id];
+    if(!blk||blk.skipped)return;
+    const sc=blk.scores||[];
+    rows.push([s.id,s.ts,l.id,l.name,...Q.map((_,qi)=>sc[qi]==null?'':sc[qi]),fmt(linkComposite(blk),1)]);
+  }));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'stratsessiya-'+new Date().toISOString().slice(0,10)+'.csv');
+};
+document.getElementById('imp-btn').onclick=()=>document.getElementById('imp-file').click();
+document.getElementById('imp-file').addEventListener('change',e=>{
+  const files=[...e.target.files];if(!files.length)return;
+  const cur=store.load();const ids=new Set(cur.subs.map(s=>s.id));
+  let added=0,done=0;
+  files.forEach(f=>{
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const data=JSON.parse(rd.result);
+        const subs=Array.isArray(data)?data:(data.submissions||data.subs||[data]);
+        subs.forEach(s=>{if(s&&s.id&&s.links&&!ids.has(s.id)){cur.subs.push(s);ids.add(s.id);added++;}});
+      }catch(err){alert('Не удалось импортировать '+f.name+': '+err.message);}
+      if(++done===files.length){
+        store.save(cur);
+        document.getElementById('imp-status').textContent='Импортировано анкет: '+added+' (всего '+cur.subs.length+')';
+        renderDash();
+      }
+    };
+    rd.readAsText(f);
+  });
+  e.target.value='';
+});
+document.getElementById('clear').onclick=()=>{
+  if(!confirm('Удалить ВСЕ анкеты из этого браузера?'))return;
+  localStorage.removeItem(LS_KEY);localStorage.removeItem(DRAFT_KEY);renderDash();
+  document.getElementById('imp-status').textContent='Данные очищены.';
+};
+
+/* ── Роутер ── */
+function router(){
+  const h=location.hash||'#/';
+  const dash=h.indexOf('#/svodka')===0;
+  const curv=h.indexOf('#/curator')===0;
+  const priv=h.indexOf('#/privacy')===0;
+  const sess=h.indexOf('#/sess')===0;
+  document.getElementById('view-form').hidden=dash||curv||priv||sess;
+  document.getElementById('view-dash').hidden=!dash;
+  document.getElementById('view-curator').hidden=!curv;
+  document.getElementById('view-privacy').hidden=!priv;
+  document.getElementById('view-sess').hidden=!sess;
+  document.getElementById('nav-form').classList.toggle('on',!dash&&!curv&&!priv&&!sess);
+  document.getElementById('nav-dash').classList.toggle('on',dash);
+  document.getElementById('nav-cur').classList.toggle('on',curv);
+  document.getElementById('nav-sess').classList.toggle('on',sess);
+  if(dash)renderDash();else if(curv)renderCurForms();else if(priv)window.scrollTo(0,0);
+  else if(sess){if(typeof renderSess==='function')renderSess();}else showStep(curStep);
+}
+/* Восстановление черновика анкеты (до первого рендера) */
+(function(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT_KEY))}catch(e){}
+  if(!d||!d.state||draftPayloadEmpty(d))return;
+  restoreDraft(d);
+})();
+window.addEventListener('hashchange',router);
+document.querySelectorAll('.brand').forEach(b=>{b.style.cursor='pointer';b.addEventListener('click',()=>{location.hash='#/';});});
+if(window.SESSION_DATA){
+  document.getElementById('nav-sess').hidden=false;
+  const sm=document.querySelector('.brand small');
+  if(sm)sm.textContent='сессионный файл · не для публикации';
+  if(!location.hash||location.hash==='#/'||location.hash==='#')location.hash='#/sess';
+}
+</script>
+<script>
+'use strict';
+/* ═══════════ КАРТА СЕССИИ: отделы + карта ограничений + миграция + риски ═══════════
+   Работает только когда в файл встроены данные сессии (window.SESSION_DATA).
+   В опубликованной версии данных нет — экран скрыт. */
+let sessDeptSel=0, sessConSel=0;
+function typeTag(t){
+  const s=(t||'').toLowerCase();
+  if(s.indexOf('правил')>-1)return'<span class="tag" style="color:var(--cyan);border-color:#22d3ee55;background:#22d3ee12">ПРАВИЛА</span>';
+  if(s.indexOf('мощност')>-1)return'<span class="tag t-watch">МОЩНОСТЬ</span>';
+  if(s.indexOf('рынок')>-1)return'<span class="tag t-ok">РЫНОК</span>';
+  return'<span class="tag" style="color:var(--dim);border-color:var(--line)">'+esc(t||'—')+'</span>';
+}
+function scoreTag(sc){
+  if(!sc)return'';
+  const n=parseFloat(String(sc).replace(',','.'));
+  if(isNaN(n))return'';
+  const cls=n<=4?'t-crit':n<7?'t-watch':'t-ok';
+  return'<span class="tag '+cls+'">ПЕРИОД '+esc(sc)+'</span>';
+}
+function mentBar(m){
+  const n=parseInt(String(m||'').replace(/[^0-9].*$/,''))||0;
+  const t=parseInt(String(m||'').replace(/^.*из\s*/,''))||10;
+  return'<span class="minichip">УПОМИНАНИЯ '+n+'/'+t+'</span><span class="bar" style="width:90px;display:inline-block;vertical-align:middle"><i style="width:'+Math.round(n/t*100)+'%;background:var(--cyan)"></i></span>';
+}
+function renderSess(){
+  const host=document.getElementById('sess-body');
+  const S=window.SESSION_DATA;
+  if(!S){host.innerHTML='<div class="panel"><p class="note">Экран сессии появится, когда в файл встроены данные сессии. '+
+    'В опубликованной версии его нет — это нормально.</p></div>';return;}
+  document.getElementById('sess-sub').textContent=S.meta.company+' · '+S.meta.session+' · '+S.meta.forms;
+
+  let h='';
+  /* ── ОТДЕЛЫ ── */
+  h+='<div class="panel"><p class="minihead" style="margin-bottom:10px">Отделы · клик по карточке — форма отдела: метрики, проблемы, инициативы</p><div class="sgrid">';
+  S.depts.forEach((d,i)=>{
+    h+='<div class="scard'+(sessDeptSel===i?' sel':'')+'" data-d="'+i+'">'+
+      '<div class="lc-top"><div><div class="lc-name">'+esc(d.name)+'</div>'+
+      '<div class="lc-cur">'+(d.curator?'куратор: '+esc(d.curator):'куратор не указан')+'</div></div>'+
+      scoreTag(d.score)+'</div>'+
+      (d.gap?'<div class="sgap">'+esc(d.gap)+'</div>':'')+
+      (d.problem?'<div class="sprob">'+esc(d.problem)+'</div>':'')+
+      '<div class="sfoot"><span class="minichip">метрик '+d.metrics.length+'</span>'+
+      '<span class="minichip">проблем '+d.problems.length+'</span>'+
+      '<span class="minichip">инициатив '+d.growth.length+'</span></div></div>';
+  });
+  h+='</div><div id="sess-dept"></div></div>';
+
+  /* ── КАРТА ОГРАНИЧЕНИЙ ── */
+  h+='<div class="panel"><p class="minihead" style="margin-bottom:10px">Карта ограничений · гипотезы модератора до собрания · клик — разбор по шагам ТОС</p>';
+  S.constraints.forEach((c,i)=>{
+    const short=c.title.split(':')[0].split(' — ')[0];
+    const stCls=/ПОДТВЕРЖД/i.test(c.status)?'t-ok':/гипотез/i.test(c.status)?'t-watch':'';
+    h+='<div class="concard'+(sessConSel===i?' sel':'')+'" data-c="'+i+'">'+
+      '<div class="connum">'+String(c.n).padStart(2,'0')+'</div><div style="flex:1">'+
+      '<div class="contitle">'+esc(short)+'</div>'+
+      '<div class="conmeta">'+typeTag(c.type)+
+      '<span class="minichip">'+esc(c.direction)+'</span>'+mentBar(c.mentions)+
+      (c.sources?'<span class="minichip">'+esc(c.sources)+'</span>':'')+
+      (stCls?'<span class="tag '+stCls+'">'+(/ПОДТВЕРЖД/i.test(c.status)?'ПОДТВЕРЖДЕНО':'ГИПОТЕЗА')+'</span>':'')+
+      '</div></div></div>';
+  });
+  h+='<div id="sess-con"></div></div>';
+
+  /* ── МИГРАЦИЯ ── */
+  if(S.migration)h+='<div class="panel"><p class="minihead" style="margin-bottom:8px">Миграция ограничения · гипотеза модератора</p>'+
+    '<div class="textitem" style="border-left-color:var(--amber)">'+esc(S.migration)+'</div></div>';
+
+  /* ── РИСКИ СЕССИИ ── */
+  if(S.risks&&S.risks.length)h+='<div class="panel"><p class="minihead" style="margin-bottom:8px">Риски сессии · только для модератора, не выносить на общую стену</p>'+
+    S.risks.map((r,i)=>'<div class="riskcard"><b>'+(i+1)+'. '+esc(r.risk)+'</b>'+
+      (r.prob?'<br>Вероятность / следствие: '+esc(r.prob):'')+
+      (r.measure?'<br>Мера модератора: '+esc(r.measure):'')+'</div>').join('')+'</div>';
+
+  host.innerHTML=h;
+
+  host.querySelectorAll('.scard').forEach(c=>{c.onclick=()=>{sessDeptSel=+c.dataset.d;
+    host.querySelectorAll('.scard').forEach(x=>x.classList.toggle('sel',+x.dataset.d===sessDeptSel));
+    renderSessDept();};});
+  host.querySelectorAll('.concard').forEach(c=>{c.onclick=()=>{sessConSel=+c.dataset.c;
+    host.querySelectorAll('.concard').forEach(x=>x.classList.toggle('sel',+x.dataset.c===sessConSel));
+    renderSessCon();};});
+  renderSessDept();renderSessCon();
+}
+function renderSessDept(){
+  const box=document.getElementById('sess-dept');
+  const d=(window.SESSION_DATA.depts||[])[sessDeptSel];
+  if(!d){box.innerHTML='';return;}
+  let h='<div class="panel" style="margin-top:12px;border-color:#22d3ee44"><div class="dhead"><h2>'+esc(d.name)+'</h2>'+
+    '<span class="dmeta">'+esc(d.curator||'')+(d.score?' · период '+esc(d.score):'')+'</span></div>';
+  if(d.gap)h+='<div class="kv"><b>Ключевой разрыв:</b> '+esc(d.gap)+'</div>';
+  if(d.problem)h+='<div class="kv"><b>Главная проблема:</b> '+esc(d.problem)+'</div>';
+  if(d.initiative)h+='<div class="kv"><b>Топ-инициатива:</b> '+esc(d.initiative)+'</div>';
+  if(d.hypothesis)h+='<div class="kv"><b>Гипотеза ограничения (их блок 6):</b> '+esc(d.hypothesis)+'</div>';
+  if(d.ext&&d.ext.length){
+    h+='<h3 class="sub">Внешний контур: рынок, клиенты, продукт</h3>';
+    d.ext.forEach(e=>{h+='<div class="textitem"><b>'+esc(e.facts||'')+'</b>'+(e.risk?'<br>Риск / возможность: '+esc(e.risk):'')+'</div>';});
+  }
+  if(d.metrics&&d.metrics.length){
+    h+='<h3 class="sub">Метрики: план — факт — разрыв</h3><table class="mtable"><tr><th>Метрика</th><th>План</th><th>Факт</th><th>%</th><th>Гипотеза разрыва / вопрос на СС</th></tr>';
+    d.metrics.forEach(m=>{
+      const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
+      h+='<tr><td>'+esc(m.name)+(m.trend?'<br><span class="faint">'+esc(m.trend)+'</span>':'')+'</td>'+
+        '<td>'+(m.plan==null?'—':esc(m.plan))+'</td><td>'+(m.fact==null?'—':esc(m.fact))+'</td>'+
+        '<td style="color:'+(pct==null?'var(--faint)':(m.dir==='меньше = лучше'?(pct>105?'var(--red)':pct>100?'var(--amber)':'var(--mint)')):(pct<90?'var(--red)':pct<100?'var(--amber)':'var(--mint)'))+'">'+(pct==null?'—':pct+'%')+'</td>'+
+        '<td>'+esc(m.hypothesis||'')+(m.question?'<br><span style="color:var(--cyan)">→ '+esc(m.question)+'</span>':'')+'</td></tr>';
+    });
+    h+='</table>';
+  }
+  if(d.problems&&d.problems.length){
+    h+='<h3 class="sub">Проблемы и варианты решений</h3>';
+    d.problems.forEach((p,i)=>{
+      h+='<div class="textitem'+(i===0?' warn':'')+'"><b>'+(i+1)+'. '+esc(p.desc)+'</b>'+
+        (p.level?' <span class="minichip">'+esc(p.level)+'</span>':'')+
+        (p.causes?'<br>Причины (версия отдела): '+esc(p.causes):'')+
+        (p.adjacent?'<br>Смежные причины: '+esc(p.adjacent):'')+
+        (p.sol1?'<br><span style="color:var(--mint)">Быстро (до 2 нед):</span> '+esc(p.sol1):'')+
+        (p.sol2?'<br><span style="color:var(--cyan)">Системно (3–6 мес):</span> '+esc(p.sol2):'')+
+        (p.compare?'<br>Сравнение: '+esc(p.compare):'')+'</div>';
+    });
+  }
+  if(d.growth&&d.growth.length){
+    h+='<h3 class="sub">Инициативы на следующий период</h3>';
+    d.growth.forEach(g=>{h+='<div class="textitem warn"><b>'+esc(g.initiative)+'</b>'+
+      (g.effect?'<br>Эффект: '+esc(g.effect):'')+
+      (g.decision?'<br><span style="color:var(--cyan)">Решение на СС: '+esc(g.decision)+'</span>':'')+
+      (g.resources?'<br>Ресурсы и риски: '+esc(g.resources):'')+
+      (g.barriers?'<br>Барьеры: '+esc(g.barriers):'')+'</div>';});
+  }
+  if(d.cross&&d.cross.length){
+    h+='<h3 class="sub">Кросс-контур и правила-ограничения</h3>';
+    d.cross.forEach(c=>{if(c.answer)h+='<div class="textitem">'+esc(c.answer)+'</div>';});
+  }
+  h+='</div>';
+  box.innerHTML=h;
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderSessCon(){
+  const box=document.getElementById('sess-con');
+  const c=(window.SESSION_DATA.constraints||[])[sessConSel];
+  if(!c){box.innerHTML='';return;}
+  let h='<div class="panel" style="margin-top:12px;border-color:#22d3ee44"><div class="dhead"><h2>'+
+    String(c.n).padStart(2,'0')+' · '+esc(c.title.split(':')[0])+'</h2><span class="dmeta">'+esc(c.type)+'</span></div>';
+  h+='<div class="kv" style="font-size:12.5px;color:var(--ink)">'+esc(c.title)+'</div>';
+  h+='<div class="conmeta" style="margin-bottom:10px"><span class="minichip">'+esc(c.direction)+'</span>'+mentBar(c.mentions)+
+    (c.sources?'<span class="minichip">источники: '+esc(c.sources)+'</span>':'')+'</div>';
+  if(c.status)h+='<div class="textitem" style="border-left-color:var(--amber)"><b>Статус:</b> '+esc(c.status)+'</div>';
+  if(c.toc){
+    h+='<h3 class="sub">Разбор по 5 шагам ТОС</h3>';
+    const steps=[['Б','Найти'],['В','Эксплуатировать'],['Г','Подчинить'],['Д','Расширить'],['А','Не дать инерции вернуться']];
+    steps.forEach(s=>{if(c.toc[s[0]])h+='<div class="tocstep"><div class="tl">ШАГ '+s[0]+' · '+s[1].toUpperCase()+'</div><div class="tx">'+esc(c.toc[s[0]])+'</div></div>';});
+  }
+  h+='</div>';
+  box.innerHTML=h;
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+/* первый рендер — после загрузки всех сценариев (renderSess определён выше) */
+router();
+</script>
 </body>
 </html>
