@@ -1677,6 +1677,12 @@ function mentBar(m){
   const t=parseInt(String(m||'').replace(/^.*из\s*/,''))||10;
   return'<span class="minichip">УПОМИНАНИЯ '+n+'/'+t+'</span><span class="bar" style="width:90px;display:inline-block;vertical-align:middle"><i style="width:'+Math.round(n/t*100)+'%;background:var(--cyan)"></i></span>';
 }
+function pctColor(m){
+  const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
+  if(pct==null)return 'var(--faint)';
+  if(m.dir==='меньше = лучше')return pct>105?'var(--red)':pct>100?'var(--amber)':'var(--mint)';
+  return pct<90?'var(--red)':pct<100?'var(--amber)':'var(--mint)';
+}
 function renderSess(){
   const host=document.getElementById('sess-body');
   const S=window.SESSION_DATA;
@@ -1756,7 +1762,7 @@ function renderSessDept(){
       const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
       h+='<tr><td>'+esc(m.name)+(m.trend?'<br><span class="faint">'+esc(m.trend)+'</span>':'')+'</td>'+
         '<td>'+(m.plan==null?'—':esc(m.plan))+'</td><td>'+(m.fact==null?'—':esc(m.fact))+'</td>'+
-        '<td style="color:'+(pct==null?'var(--faint)':(m.dir==='меньше = лучше'?(pct>105?'var(--red)':pct>100?'var(--amber)':'var(--mint)')):(pct<90?'var(--red)':pct<100?'var(--amber)':'var(--mint)'))+'">'+(pct==null?'—':pct+'%')+'</td>'+
+        '<td style="color:'+pctColor(m)+'">'+(pct==null?'—':pct+'%')+'</td>'+
         '<td>'+esc(m.hypothesis||'')+(m.question?'<br><span style="color:var(--cyan)">→ '+esc(m.question)+'</span>':'')+'</td></tr>';
     });
     h+='</table>';
