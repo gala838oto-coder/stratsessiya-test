@@ -274,7 +274,8 @@ function submitAnketa(){
     pct:{fun:gnum('pct-fun'),capFact:gnum('pct-capf'),capPlan:gnum('pct-capp')},
     expect:{best:gv('expect-best'),fear:gv('expect-fear')}
   };
-  d.subs.push(sub);store.save(d);
+  d.subs.push(sub);
+  if(!store.save(d)){alert('Браузер не смог сохранить ответы (хранилище переполнено). Файл с вашими ответами скачан автоматически — передайте его модератору.');download(sub,'strat-anketa-'+sub.id+'.json','application/json');}
   const main=document.getElementById('view-form');
   main.innerHTML='';
   const s=el('div','panel success');

@@ -91,14 +91,14 @@ function renderLinkDetail(a,formsCur){
     f.metrics.forEach(m=>{
       const gap=(m.plan!=null&&m.fact!=null)?m.fact-m.plan:null;
       const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
-      const gc=gap==null?'var(--dim)':gap<0?'var(--red)':'var(--mint)';
+      const minBetter=m.dir==='меньше = лучше';
+      const gc=gap==null||gap===0?'var(--dim)':(minBetter?gap>0:gap<0)?'var(--mint)':'var(--red)';
       const gapTxt=gap==null?'—':((gap>0?'+':'')+Math.round(gap*10)/10);
       h+='<div class="gapline"><span style="flex-basis:100%"><b>'+esc(m.name)+'</b>'+(pct!=null?' · '+pct+'% плана':'')+'</span>'+
         (gap!=null?'<span>разрыв <b style="color:'+gc+'">'+gapTxt+'</b></span>':'')+
         (m.hypothesis?'<span style="flex-basis:100%">версия отдела: '+esc(m.hypothesis)+'</span>':'')+
         (m.question?'<span style="flex-basis:100%">вопрос на СС: '+esc(m.question)+'</span>':'')+'</div>';
     });
-    if(!f.metrics.length)h+='<p class="note">Метрики не внесены.</p>';
   }else h+='<p class="note">Форма отдела не заполнена — попросите куратора заполнить страницу «ОТДЕЛ»: разрывы и версии причин появятся здесь автоматически.</p>';
   h+='</div>';
 
@@ -260,7 +260,7 @@ function renderDash(){
 
 /* ── Экспорт / импорт / очистка ── */
 document.getElementById('exp-json').onclick=()=>{
-  const payload={meta:{app:'stratsessiya-test',version:'1.8.0',exportedAt:new Date().toISOString(),
+  const payload={meta:{app:'stratsessiya-test',version:VERSION,exportedAt:new Date().toISOString(),
     links:LINKS,questions:Q,scale:'1..10',reverseIndices:REV,
     normalization:'mean(effective scores)*10',thresholds:{constraint:45,watch:65},sigmaFlag:0.25,
     types:TYPES,directions:DIRS,resource:RESOURCE},
@@ -269,7 +269,7 @@ document.getElementById('exp-json').onclick=()=>{
 };
 document.getElementById('exp-csv').onclick=()=>{
   const subs=store.load().subs;
-  const rows=[['id','ts','link','link_name','q1','q2','q3','q4','q5','q6','composite_0_100']];
+  const rows=[['id','ts','link','link_name',...Q.map((q,qi)=>'q'+(qi+1)+(REV.includes(qi)?'_rev':'')),'composite_0_100']];
   subs.forEach(s=>LINKS.forEach(l=>{
     const blk=s.links&&s.links[l.id];
     if(!blk||blk.skipped)return;

@@ -102,7 +102,7 @@ function renderSessDept(){
       const pct=(m.plan>0&&m.fact!=null)?Math.round(m.fact/m.plan*100):null;
       h+='<tr><td>'+esc(m.name)+(m.trend?'<br><span class="faint">'+esc(m.trend)+'</span>':'')+'</td>'+
         '<td>'+(m.plan==null?'—':esc(m.plan))+'</td><td>'+(m.fact==null?'—':esc(m.fact))+'</td>'+
-        '<td style="color:'+(pct==null?'var(--faint)':pct<90?'var(--red)':pct<100?'var(--amber)':'var(--mint)')+'">'+(pct==null?'—':pct+'%')+'</td>'+
+        '<td style="color:'+(pct==null?'var(--faint)':(m.dir==='меньше = лучше'?(pct>105?'var(--red)':pct>100?'var(--amber)':'var(--mint)')):(pct<90?'var(--red)':pct<100?'var(--amber)':'var(--mint)')))+'">'+(pct==null?'—':pct+'%')+'</td>'+
         '<td>'+esc(m.hypothesis||'')+(m.question?'<br><span style="color:var(--cyan)">→ '+esc(m.question)+'</span>':'')+'</td></tr>';
     });
     h+='</table>';

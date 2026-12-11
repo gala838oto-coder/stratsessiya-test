@@ -19,7 +19,7 @@ const IMPACT_LEVEL=['Локально (по отделу)','На смежные 
 
 const curStore={
   load(){try{return JSON.parse(localStorage.getItem(CUR_LS))||{forms:[]}}catch(e){return{forms:[]}}},
-  save(d){localStorage.setItem(CUR_LS,JSON.stringify(d))}
+  save(d){try{localStorage.setItem(CUR_LS,JSON.stringify(d));return true}catch(e){return false}}
 };
 const cur={editingId:null,dept:'',person:'',
   ext:EXT_Q.map(()=>({facts:'',risk:'')),
@@ -78,9 +78,10 @@ function metRecalc(item,row){
   const gap=(p!=null&&f!=null)?f-p:null;
   const pct=(p!=null&&f!=null&&p!==0)?f/p*100:(p===0&&f!=null&&f===0?100:null);
   const gEl=row.querySelector('.gapcalc');
-  const gc=v=>v==null?'—':(v>0?'var(--red)':v<0?'var(--mint)':'var(--dim)');
+  const minBetter=(item.dir==='меньше = лучше');
+  const gc=v=>{if(v==null||v===0)return 'var(--dim)';return(minBetter?v>0:v<0)?'var(--mint)':'var(--red)';};
   gEl.innerHTML='Разрыв (Факт − План): <b style="color:'+gc(gap)+'">'+(gap==null?'—':(gap>0?'+':'')+gap)+'</b>'+
-    '&nbsp;&nbsp;·&nbsp;&nbsp;% плана: <b style="color:'+gc(gap==null?null:-gap)+'">'+(pct==null?'—':pct.toFixed(0)+'%')+'</b>';
+    '&nbsp;&nbsp;·&nbsp;&nbsp;% плана: <b style="color:'+gc(gap)+'">'+(pct==null?'—':pct.toFixed(0)+'%')+'</b>';
 }
 function addMetric(prefill){
   if(cur.metrics.length>=5){metAdd.disabled=true;return;}
@@ -90,6 +91,7 @@ function addMetric(prefill){
     {k:'fact',type:'number',ph:'Факт'},
     {k:'trend',type:'select',ph:'Тренд за 6 мес…',options:TRENDS},
     {k:'status',type:'select',ph:'Статус разрыва…',options:GAP_STATUS},
+    {k:'dir',type:'select',ph:'Направление метрики…',options:['больше = лучше','меньше = лучше']},
     {k:'hypothesis',ph:'Гипотеза причины разрыва (версия отдела)',rows:1},
     {k:'question',ph:'Вопрос / развилка для СС',rows:1}
   ],()=>{metAdd.disabled=cur.metrics.length>=5;});
@@ -106,7 +108,7 @@ function addMetric(prefill){
   factInp.oninput=()=>{item.fact=factInp.value===''?null:+factInp.value;rec();};
   if(prefill){Object.assign(item,prefill);
     nameInp.value=item.name||'';planInp.value=item.plan==null?'':item.plan;factInp.value=item.fact==null?'':item.fact;
-    [...row.querySelectorAll('select')].forEach((s,si)=>{s.value=(si===0?item.trend:item.status)||'';});
+    [...row.querySelectorAll('select')].forEach((s,si)=>{s.value=(si===0?item.trend:si===1?item.status:item.dir)||'';});
     row.querySelectorAll('textarea').forEach((t,ti)=>{t.value=ti===0?(item.hypothesis||''):(item.question||'');});
     rec();}
 }
@@ -170,7 +172,7 @@ function curCollect(){
     dept:cur.dept.trim(),curator:cur.person.trim(),
     ext:cur.ext.map(e=>({facts:e.facts.trim(),risk:e.risk.trim()})),
     metrics:cur.metrics.filter(m=>m.name.trim()||m.plan!=null||m.fact!=null)
-      .map(m=>({name:m.name.trim(),plan:m.plan,fact:m.fact,trend:m.trend||'',status:m.status||'',hypothesis:(m.hypothesis||'').trim(),question:(m.question||'').trim()})),
+      .map(m=>({name:m.name.trim(),plan:m.plan,fact:m.fact,trend:m.trend||'',status:m.status||'',dir:m.dir||'',hypothesis:(m.hypothesis||'').trim(),question:(m.question||'').trim()})),
     problems:cur.problems.filter(p=>p.desc.trim())
       .map(p=>({desc:p.desc.trim(),level:p.level||'',causes:(p.causes||'').trim(),adjacent:(p.adjacent||'').trim(),sol1:(p.sol1||'').trim(),sol2:(p.sol2||'').trim(),compare:(p.compare||'').trim()})),
     growth:cur.growth.filter(g=>g.initiative.trim())
@@ -181,13 +183,18 @@ function curCollect(){
 document.getElementById('cur-save').onclick=()=>{
   const st=document.getElementById('cur-status');
   if(!cur.dept.trim()||!cur.person.trim()){st.textContent='Заполните обязательные поля: отдел и куратор.';st.style.color='var(--red)';return;}
+  if(!document.getElementById('cur-consent-check').checked){
+    const cb=document.getElementById('cur-consent-box');
+    cb.classList.add('warn');cb.scrollIntoView({behavior:'smooth',block:'center'});
+    st.textContent='Для сохранения нужно согласие на обработку персональных данных.';st.style.color='var(--red)';return;}
   const form=curCollect();
   const d=curStore.load();
   const i=d.forms.findIndex(f=>f.id===form.id);
   if(i>-1){d.forms[i]=form;st.textContent='Форма «'+form.dept+'» обновлена ('+new Date(form.ts).toLocaleString('ru-RU')+').';}
   else{d.forms.push(form);st.textContent='Форма «'+form.dept+'» сохранена. Не забудьте передать файл модератору кнопкой «Файл» ниже.';}
   cur.editingId=form.id;
-  curStore.save(d);st.style.color='var(--mint)';
+  if(!curStore.save(d)){st.textContent='Браузер не сохранил форму (хранилище переполнено). Скачайте файл кнопкой «Файл» ниже и отправьте модератору.';st.style.color='var(--red)';renderCurForms();return;}
+  st.style.color='var(--mint)';
   renderCurForms();
 };
 

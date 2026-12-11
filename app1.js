@@ -17,9 +17,13 @@ const REV=[3,5]; /* обратные вопросы: формулируем пр
 const RESOURCE=['Уровень моей энергии','Я понимаю цели сессии','Уровень доверия в команде','Готовность команды к изменениям'];
 const TYPES={capacity:'Мощность',market:'Рынок',rules:'Правила'};
 const DIRS=['Целевой продукт','Сервис','Производительность','Другое'];
+/* ДЕМО-список имён для блока благодарностей. Перед реальной сессией модератор заменяет
+   его на фактические ФИО команды — только в локальной версии файла. */
 const NAMES=['А. Волкова','Д. Ким','М. Гареев','И. Сорокин','Е. Панова','О. Третьяк',
   'Р. Шаяхметов','Н. Одинцова','В. Кравцов','Л. Фомина','П. Садовников','Ю. Беркутова'];
 const LS_KEY='strat_test_v3';
+const VERSION='1.8.2';
+{const verEl=document.querySelector('.brand small');if(verEl)verEl.textContent=(verEl.textContent||'').replace(/v[\d.]+/,'v'+VERSION);}
 
 /* ── Демо-данные «компании-примера» (9 участников, ограничение — Производство).
       Показываются в сводке, пока реальных анкет < 4, чтобы один человек
@@ -143,7 +147,7 @@ const DEMO_CUR=buildDemoCur();
 /* ── Хранилище ── */
 const store={
   load(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{subs:[]}}catch(e){return{subs:[]}}},
-  save(d){localStorage.setItem(LS_KEY,JSON.stringify(d))}
+  save(d){try{localStorage.setItem(LS_KEY,JSON.stringify(d));return true}catch(e){return false}}
 };
 
 /* ── Скоринг: обратные вопросы переворачиваем, композит ×10 → 0–100 ── */
